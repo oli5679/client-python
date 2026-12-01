@@ -1,31 +1,36 @@
+import inspect
 import itertools
+import json
 import logging
 from dataclasses import dataclass
-import inspect
+from typing import Annotated, Any, Callable, ForwardRef, Sequence, cast, get_type_hints
 
-from pydantic import Field, create_model
-from pydantic.fields import FieldInfo
-import json
-from typing import cast, Callable, Sequence, Any, ForwardRef, get_type_hints, Union
-
+import opentelemetry.semconv._incubating.attributes.gen_ai_attributes as gen_ai_attributes
 from griffe import (
     Docstring,
-    DocstringSectionKind,
-    DocstringSectionText,
     DocstringParameter,
     DocstringSection,
+    DocstringSectionKind,
+    DocstringSectionText,
 )
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
+from pydantic import Field, create_model
+from pydantic.fields import FieldInfo
+from pydantic_core import PydanticUndefined as _PYDANTIC_UNDEFINED
 
-from mistralai.extra.exceptions import RunException
-from mistralai.extra.mcp.base import MCPClientProtocol
-from mistralai.extra.run.result import RunOutputEntries
-from mistralai.models import (
-    FunctionResultEntry,
-    FunctionTool,
+from mistralai.client.models import (
     Function,
     FunctionCallEntry,
+    FunctionResultEntry,
+    FunctionTool,
 )
-
+from mistralai.extra.exceptions import RunException
+from mistralai.extra.mcp.base import MCPClientProtocol
+from mistralai.extra.observability.otel import (
+    set_available_attributes,
+)
+from mistralai.extra.run.result import RunOutputEntries
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +56,7 @@ class RunMCPTool:
     mcp_client: MCPClientProtocol
 
 
-RunTool = Union[RunFunction, RunCoroutine, RunMCPTool]
+RunTool = RunFunction | RunCoroutine | RunMCPTool
 
 
 def _get_function_description(docstring_sections: list[DocstringSection]) -> str:
@@ -91,7 +96,7 @@ def _get_function_parameters(
         param_annotations[param.name] = type_hints.get(param.name)
 
     # resolve all params into Field and create the parameters schema
-    fields: dict[str, tuple[type, FieldInfo]] = {}
+    fields: dict[str, Any] = {}
     for p in params_from_sig:
         default = p.default if p.default is not inspect.Parameter.empty else ...
         annotation = (
@@ -103,6 +108,7 @@ def _get_function_parameters(
 
         if isinstance(default, FieldInfo):
             field_info = default
+            default = ...
         else:
             # If the annotation is Annotated[..., Field(...)] extract the Field and annotation
             # Otherwise, just use the annotation as-is
@@ -123,15 +129,30 @@ def _get_function_parameters(
                 if isinstance(annotation, ForwardRef):
                     annotation = param_annotations[p.name]
 
-        # no Field
+        description = param_descriptions[p.name] or None
+
         if field_info is None:
             if default is ...:
-                field_info = Field()
+                field_info = Field(description=description)
             else:
-                field_info = Field(default=default)
-
-        field_info.description = param_descriptions[p.name]
-        fields[p.name] = (cast(type, annotation), field_info)
+                field_info = Field(default=default, description=description)
+            fields[p.name] = (cast(type, annotation), field_info)
+        elif description:
+            typed = Annotated[  # type: ignore[valid-type]
+                cast(type, annotation), field_info, Field(description=description)
+            ]
+            raw_default = field_info.default
+            if raw_default is not _PYDANTIC_UNDEFINED:
+                fields[p.name] = (typed, raw_default)
+            else:
+                fields[p.name] = (typed, default)
+        elif default is not ...:
+            fields[p.name] = (
+                Annotated[cast(type, annotation), field_info],  # type: ignore[valid-type]
+                default,
+            )
+        else:
+            fields[p.name] = (cast(type, annotation), field_info)
 
     schema = create_model("_", **fields).model_json_schema()  # type: ignore[call-overload]
     schema.pop("title", None)
@@ -166,7 +187,6 @@ def create_tool_call(func: Callable) -> FunctionTool:
     type_hints = get_type_hints(func, include_extras=True, localns=None, globalns=None)
 
     return FunctionTool(
-        type="function",
         function=Function(
             name=name,
             description=_get_function_description(docstring_sections),
@@ -191,26 +211,47 @@ async def create_function_result(
         if isinstance(function_call.arguments, str)
         else function_call.arguments
     )
-    try:
-        if isinstance(run_tool, RunFunction):
-            res = run_tool.callable(**arguments)
-        elif isinstance(run_tool, RunCoroutine):
-            res = await run_tool.awaitable(**arguments)
-        elif isinstance(run_tool, RunMCPTool):
-            res = await run_tool.mcp_client.execute_tool(function_call.name, arguments)
-    except Exception as e:
-        if continue_on_fn_error is True:
-            return FunctionResultEntry(
-                tool_call_id=function_call.tool_call_id,
-                result=f"Error while executing {function_call.name}: {str(e)}",
-            )
-        raise RunException(
-            f"Failed to execute tool {function_call.name} with arguments '{function_call.arguments}'"
-        ) from e
+    tracer = trace.get_tracer(__name__)
+    with tracer.start_as_current_span(
+        f"{gen_ai_attributes.GenAiOperationNameValues.EXECUTE_TOOL.value} {function_call.name}"
+    ) as span:
+        # Always record identity attributes so the span is useful even on error
+        function_call_attributes = {
+            gen_ai_attributes.GEN_AI_OPERATION_NAME: gen_ai_attributes.GenAiOperationNameValues.EXECUTE_TOOL.value,
+            gen_ai_attributes.GEN_AI_PROVIDER_NAME: gen_ai_attributes.GenAiProviderNameValues.MISTRAL_AI.value,
+            gen_ai_attributes.GEN_AI_TOOL_CALL_ID: function_call.id,
+            gen_ai_attributes.GEN_AI_TOOL_CALL_ARGUMENTS: function_call.arguments
+            if isinstance(function_call.arguments, str)
+            else json.dumps(function_call.arguments),
+            gen_ai_attributes.GEN_AI_TOOL_NAME: function_call.name,
+            gen_ai_attributes.GEN_AI_TOOL_TYPE: "function",
+        }
+        set_available_attributes(span, function_call_attributes)
+        try:
+            if isinstance(run_tool, RunFunction):
+                res = run_tool.callable(**arguments)
+            elif isinstance(run_tool, RunCoroutine):
+                res = await run_tool.awaitable(**arguments)
+            elif isinstance(run_tool, RunMCPTool):
+                res = await run_tool.mcp_client.execute_tool(
+                    function_call.name, arguments
+                )
+            result_str = res if isinstance(res, str) else json.dumps(res)
+            span.set_attribute(gen_ai_attributes.GEN_AI_TOOL_CALL_RESULT, result_str)
+        except Exception as e:
+            span.record_exception(e)
+            span.set_status(Status(StatusCode.ERROR, str(e)))
+            if continue_on_fn_error is True:
+                return FunctionResultEntry(
+                    tool_call_id=function_call.tool_call_id,
+                    result=f"Error while executing {function_call.name}: {str(e)}",
+                )
+            raise RunException(
+                f"Failed to execute tool {function_call.name} with arguments '{function_call.arguments}'"
+            ) from e
 
     return FunctionResultEntry(
-        tool_call_id=function_call.tool_call_id,
-        result=res if isinstance(res, str) else json.dumps(res),
+        tool_call_id=function_call.tool_call_id, result=result_str
     )
 
 

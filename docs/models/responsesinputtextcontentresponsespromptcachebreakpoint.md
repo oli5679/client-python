@@ -1,0 +1,10 @@
+# ResponsesInputTextContentResponsesPromptCacheBreakpoint
+
+
+## Fields
+
+| Field                                                                                              | Type                                                                                               | Required                                                                                           | Description                                                                                        |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `mode`                                                                                             | *Literal["explicit"]*                                                                              | :heavy_check_mark:                                                                                 | N/A                                                                                                |
+| `ttl`                                                                                              | [OptionalNullable[models.ResponsesInputTextContentTTL]](../models/responsesinputtextcontentttl.md) | :heavy_minus_sign:                                                                                 | N/A                                                                                                |
+| `__pydantic_extra__`                                                                               | Dict[str, *Any*]                                                                                   | :heavy_minus_sign:                                                                                 | N/A                                                                                                |

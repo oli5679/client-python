@@ -5,5 +5,5 @@
 
 | Field                                                            | Type                                                             | Required                                                         | Description                                                      |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `role`                                                           | *Literal["system"]*                                              | :heavy_check_mark:                                               | N/A                                                              |
 | `content`                                                        | [models.SystemMessageContent](../models/systemmessagecontent.md) | :heavy_check_mark:                                               | N/A                                                              |
-| `role`                                                           | [Optional[models.Role]](../models/role.md)                       | :heavy_minus_sign:                                               | N/A                                                              |

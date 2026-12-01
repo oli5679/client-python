@@ -1,9 +1,5 @@
 # Mistral Python Client
 
-## Migration warning
- 
-This documentation is for Mistral AI SDK v1. You can find more details on how to migrate from v0 to v1 [here](MIGRATION.md)
-
 ## API Key Setup
 
 Before you begin, you will need a Mistral AI API key.
@@ -19,6 +15,17 @@ $ echo 'export MISTRAL_API_KEY=[your_key_here]' >> ~/.zshenv
 $ source ~/.zshenv
 ```
 
+### Service-account token
+
+Workloads with a mounted service-account token can set `MISTRAL_SA_TOKEN_PATH` instead. The file is re-read on every request, so rotation is picked up. Credentials resolve in this order:
+
+1. an `Authorization` header passed per request via `http_headers`
+2. `Mistral(api_key=...)`, which also accepts a callable
+3. the token at `MISTRAL_SA_TOKEN_PATH`
+4. `MISTRAL_API_KEY`
+
+An unreadable or empty token file raises `ServiceAccountTokenError`.
+
 <!-- Start Summary [summary] -->
 ## Summary
 
@@ -29,13 +36,14 @@ Mistral AI API: Our Chat Completion and Embeddings APIs specification. Create yo
 ## Table of Contents
 <!-- $toc-max-depth=2 -->
 * [Mistral Python Client](#mistral-python-client)
-  * [Migration warning](#migration-warning)
   * [API Key Setup](#api-key-setup)
   * [SDK Installation](#sdk-installation)
   * [SDK Example Usage](#sdk-example-usage)
   * [Providers' SDKs Example Usage](#providers-sdks-example-usage)
   * [Available Resources and Operations](#available-resources-and-operations)
   * [Server-sent event streaming](#server-sent-event-streaming)
+  * [Json Streaming](#json-streaming)
+  * [Pagination](#pagination)
   * [File uploads](#file-uploads)
   * [Retries](#retries)
   * [Error Handling](#error-handling)
@@ -45,6 +53,8 @@ Mistral AI API: Our Chat Completion and Embeddings APIs specification. Create yo
   * [Resource Management](#resource-management)
   * [Debugging](#debugging)
   * [IDE Support](#ide-support)
+  * [Telemetry & Observability](#telemetry-observability)
+  * [Voice Agents](#voice-agents)
 * [Development](#development)
   * [Contributions](#contributions)
 
@@ -97,13 +107,13 @@ It's also possible to write a standalone Python script without needing to set up
 ```python
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.9"
+# requires-python = ">=3.10"
 # dependencies = [
 #     "mistralai",
 # ]
 # ///
 
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 sdk = Mistral(
   # SDK arguments
@@ -118,15 +128,33 @@ Once that is saved to a file, you can run it with `uv run script.py` where
 
 ### Agents extra dependencies
 
-When using the agents related feature it is required to add the `agents` extra dependencies. This can be added when 
+When using the agents related feature it is required to add the `agents` extra dependencies. This can be added when
 installing the package:
 
 ```bash
 pip install "mistralai[agents]"
 ```
 
-> Note: Because of some of our dependencies, these features are only available for python version higher or equal to 
-> 3.10.
+> Note: These features require Python 3.10+ (the SDK minimum).
+
+### Voice agents extra dependencies
+
+Holding a live voice conversation with an agent requires the `voice-agents` extra:
+
+```bash
+pip install "mistralai[voice-agents]"
+```
+
+See [Voice Agents](#voice-agents) below, and
+[voice-agent usage and migration](src/mistralai/extra/voice_agents/README.md).
+
+### Additional packages
+
+Additional `mistralai-*` packages (e.g. `mistralai-workflows`) can be installed separately and are available under the `mistralai` namespace:
+
+```bash
+pip install mistralai-workflows
+```
 
 <!-- Start SDK Example Usage [usage] -->
 ## SDK Example Usage
@@ -137,20 +165,22 @@ This example shows how to create chat completions.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.chat.complete(model="mistral-small-latest", messages=[
+    res = mistral.chat.complete(model="mistral-large-latest", messages=[
         {
-            "content": "Who is the best French painter? Answer in one short sentence.",
             "role": "user",
+            "content": "Who is the best French painter? Answer in one short sentence.",
         },
-    ], stream=False)
+    ], stream=False, response_format={
+        "type": "text",
+    })
 
     # Handle response
     print(res)
@@ -159,24 +189,27 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
-        res = await mistral.chat.complete_async(model="mistral-small-latest", messages=[
+        res = await mistral.chat.complete_async(model="mistral-large-latest", messages=[
             {
-                "content": "Who is the best French painter? Answer in one short sentence.",
                 "role": "user",
+                "content": "Who is the best French painter? Answer in one short sentence.",
             },
-        ], stream=False)
+        ], stream=False, response_format={
+            "type": "text",
+        })
 
         # Handle response
         print(res)
@@ -190,18 +223,18 @@ This example shows how to upload a file.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.files.upload(file={
         "file_name": "example.file",
         "content": open("example.file", "rb"),
-    })
+    }, visibility="workspace", purpose="batch")
 
     # Handle response
     print(res)
@@ -210,22 +243,23 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.files.upload_async(file={
             "file_name": "example.file",
             "content": open("example.file", "rb"),
-        })
+        }, visibility="workspace", purpose="batch")
 
         # Handle response
         print(res)
@@ -239,20 +273,22 @@ This example shows how to create agents completions.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.agents.complete(messages=[
         {
-            "content": "Who is the best French painter? Answer in one short sentence.",
             "role": "user",
+            "content": "Who is the best French painter? Answer in one short sentence.",
         },
-    ], agent_id="<id>", stream=False)
+    ], agent_id="<id>", stream=False, response_format={
+        "type": "text",
+    })
 
     # Handle response
     print(res)
@@ -261,24 +297,27 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.agents.complete_async(messages=[
             {
-                "content": "Who is the best French painter? Answer in one short sentence.",
                 "role": "user",
+                "content": "Who is the best French painter? Answer in one short sentence.",
             },
-        ], agent_id="<id>", stream=False)
+        ], agent_id="<id>", stream=False, response_format={
+            "type": "text",
+        })
 
         # Handle response
         print(res)
@@ -292,12 +331,12 @@ This example shows how to create embedding request.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.embeddings.create(model="mistral-embed", inputs=[
@@ -312,16 +351,17 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.embeddings.create_async(model="mistral-embed", inputs=[
@@ -339,7 +379,7 @@ asyncio.run(main())
 
 ### More examples
 
-You can run the examples in the `examples/` directory using `poetry run` or by entering the virtual environment using `poetry shell`.
+You can run the examples in the `examples/` directory using `uv run`.
 
 
 ## Providers' SDKs Example Usage
@@ -348,38 +388,41 @@ You can run the examples in the `examples/` directory using `poetry run` or by e
 
 **Prerequisites**
 
-Before you begin, ensure you have `AZUREAI_ENDPOINT` and an `AZURE_API_KEY`. To obtain these, you will need to deploy Mistral on Azure AI.
+Before you begin, ensure you have `AZURE_ENDPOINT` and an `AZURE_API_KEY`. To obtain these, you will need to deploy Mistral on Azure AI.
 See [instructions for deploying Mistral on Azure AI here](https://docs.mistral.ai/deployment/cloud/azure/).
+
+**Step 1: Install**
+
+```bash
+pip install mistralai
+```
+
+**Step 2: Example Usage**
 
 Here's a basic example to get you started. You can also run [the example in the `examples` directory](/examples/azure).
 
 ```python
-import asyncio
 import os
+from mistralai.azure.client import MistralAzure
 
-from mistralai_azure import MistralAzure
-
+# The SDK automatically injects api-version as a query parameter
 client = MistralAzure(
-    azure_api_key=os.getenv("AZURE_API_KEY", ""),
-    azure_endpoint=os.getenv("AZURE_ENDPOINT", "")
+    api_key=os.environ["AZURE_API_KEY"],
+    server_url=os.environ["AZURE_ENDPOINT"],
+    api_version="2024-05-01-preview",  # Optional, this is the default
 )
 
-async def main() -> None:
-    res = await client.chat.complete_async( 
-        max_tokens= 100,
-        temperature= 0.5,
-        messages= [
-            {
-                "content": "Hello there!",
-                "role": "user"
-            }
-        ]
-    )
-    print(res)
-
-asyncio.run(main())
+res = client.chat.complete(
+    model=os.environ["AZURE_MODEL"],
+    messages=[
+        {
+            "role": "user",
+            "content": "Hello there!",
+        }
+    ],
+)
+print(res.choices[0].message.content)
 ```
-The documentation for the Azure SDK is available [here](packages/mistralai_azure/README.md).
 
 ### Google Cloud
 
@@ -396,39 +439,42 @@ gcloud auth application-default login
 
 **Step 1: Install**
 
-Install the extras dependencies specific to Google Cloud:
-
 ```bash
-pip install mistralai[gcp]
+pip install mistralai
+# For GCP authentication support (required):
+pip install "mistralai[gcp]"
 ```
 
 **Step 2: Example Usage**
 
-Here's a basic example to get you started.
+Here's a basic example to get you started. You can also run [the example in the `examples` directory](/examples/gcp).
+
+The SDK automatically:
+- Detects credentials via `google.auth.default()`
+- Auto-refreshes tokens when they expire
+- Builds the Vertex AI URL from `project_id` and `region`
 
 ```python
-import asyncio
-from mistralai_gcp import MistralGoogleCloud
+import os
+from mistralai.gcp.client import MistralGCP
 
-client = MistralGoogleCloud()
+# The SDK auto-detects credentials and builds the Vertex AI URL
+client = MistralGCP(
+    project_id=os.environ.get("GCP_PROJECT_ID"),  # Optional: auto-detected from credentials
+    region="us-central1",  # Default: europe-west4
+)
 
-
-async def main() -> None:
-    res = await client.chat.complete_async(
-        model= "mistral-small-2402",
-        messages= [
-            {
-                "content": "Hello there!",
-                "role": "user"
-            }
-        ]
-    )
-    print(res)
-
-asyncio.run(main())
+res = client.chat.complete(
+    model="mistral-small-2503",
+    messages=[
+        {
+            "role": "user",
+            "content": "Hello there!",
+        }
+    ],
+)
+print(res.choices[0].message.content)
 ```
-
-The documentation for the GCP SDK is available [here](packages/mistralai_gcp/README.md).
 
 
 <!-- Start Available Resources and Operations [operations] -->
@@ -437,45 +483,124 @@ The documentation for the GCP SDK is available [here](packages/mistralai_gcp/REA
 <details open>
 <summary>Available methods</summary>
 
-### [agents](docs/sdks/agents/README.md)
+### [Agents](docs/sdks/agents/README.md)
 
 * [complete](docs/sdks/agents/README.md#complete) - Agents Completion
 * [stream](docs/sdks/agents/README.md#stream) - Stream Agents completion
 
-### [audio](docs/sdks/audio/README.md)
+### [Audio.Agents](docs/sdks/audioagents/README.md)
 
+* [list](docs/sdks/audioagents/README.md#list) - List audio agents
+* [create](docs/sdks/audioagents/README.md#create) - Create an audio agent
+* [get](docs/sdks/audioagents/README.md#get) - Get an audio agent
+* [update](docs/sdks/audioagents/README.md#update) - Update an audio agent
+* [delete](docs/sdks/audioagents/README.md#delete) - Delete an audio agent
+* [list_versions](docs/sdks/audioagents/README.md#list_versions) - List audio agent versions
+* [list_sessions](docs/sdks/audioagents/README.md#list_sessions) - List audio agent sessions
 
-#### [audio.transcriptions](docs/sdks/transcriptions/README.md)
+### [Audio.Sessions](docs/sdks/audiosessions/README.md)
+
+* [create](docs/sdks/audiosessions/README.md#create) - Create an agent session
+* [get](docs/sdks/audiosessions/README.md#get) - Get session status
+* [update](docs/sdks/audiosessions/README.md#update) - Update a live agent session
+* [close](docs/sdks/audiosessions/README.md#close) - Stop an agent session
+
+### [Audio.Speech](docs/sdks/speech/README.md)
+
+* [complete](docs/sdks/speech/README.md#complete) - Speech
+
+### [Audio.Transcriptions](docs/sdks/transcriptions/README.md)
 
 * [complete](docs/sdks/transcriptions/README.md#complete) - Create Transcription
-* [stream](docs/sdks/transcriptions/README.md#stream) - Create streaming transcription (SSE)
+* [stream](docs/sdks/transcriptions/README.md#stream) - Create Streaming Transcription (SSE)
 
-### [batch](docs/sdks/batch/README.md)
+### [Audio.Voices](docs/sdks/voices/README.md)
 
+* [~~list~~](docs/sdks/voices/README.md#list) - List all voices :warning: **Deprecated** Use [search](docs/sdks/voices/README.md#search) instead.
+* [create](docs/sdks/voices/README.md#create) - Create a new voice
+* [delete](docs/sdks/voices/README.md#delete) - Delete a custom voice
+* [update](docs/sdks/voices/README.md#update) - Update voice metadata
+* [get](docs/sdks/voices/README.md#get) - Get voice details
+* [get_sample_audio](docs/sdks/voices/README.md#get_sample_audio) - Get voice sample audio
+* [search](docs/sdks/voices/README.md#search) - List voices, cursor-paginated
 
-#### [batch.jobs](docs/sdks/mistraljobs/README.md)
+### [Batch.Jobs](docs/sdks/jobs/README.md)
 
-* [list](docs/sdks/mistraljobs/README.md#list) - Get Batch Jobs
-* [create](docs/sdks/mistraljobs/README.md#create) - Create Batch Job
-* [get](docs/sdks/mistraljobs/README.md#get) - Get Batch Job
-* [cancel](docs/sdks/mistraljobs/README.md#cancel) - Cancel Batch Job
+* [list](docs/sdks/jobs/README.md#list) - Get Batch Jobs
+* [create](docs/sdks/jobs/README.md#create) - Create Batch Job
+* [get](docs/sdks/jobs/README.md#get) - Get Batch Job
+* [delete](docs/sdks/jobs/README.md#delete) - Delete Batch Job
+* [cancel](docs/sdks/jobs/README.md#cancel) - Cancel Batch Job
 
-### [beta](docs/sdks/beta/README.md)
+### [Beta.Agents](docs/sdks/betaagents/README.md)
 
+* [create](docs/sdks/betaagents/README.md#create) - Create a agent that can be used within a conversation.
+* [~~list~~](docs/sdks/betaagents/README.md#list) - List agent entities. :warning: **Deprecated** Use [list_pages](docs/sdks/betaagents/README.md#list_pages) instead.
+* [list_pages](docs/sdks/betaagents/README.md#list_pages) - List agent entities, cursor-paginated.
+* [get](docs/sdks/betaagents/README.md#get) - Retrieve an agent entity.
+* [update](docs/sdks/betaagents/README.md#update) - Update an agent entity.
+* [delete](docs/sdks/betaagents/README.md#delete) - Delete an agent entity.
+* [update_version](docs/sdks/betaagents/README.md#update_version) - Update an agent version.
+* [list_versions](docs/sdks/betaagents/README.md#list_versions) - List all versions of an agent.
+* [get_version](docs/sdks/betaagents/README.md#get_version) - Retrieve a specific version of an agent.
+* [create_version_alias](docs/sdks/betaagents/README.md#create_version_alias) - Create or update an agent version alias.
+* [list_version_aliases](docs/sdks/betaagents/README.md#list_version_aliases) - List all aliases for an agent.
+* [delete_version_alias](docs/sdks/betaagents/README.md#delete_version_alias) - Delete an agent version alias.
 
-#### [beta.agents](docs/sdks/mistralagents/README.md)
+### [Beta.Billing](docs/sdks/billing/README.md)
 
-* [create](docs/sdks/mistralagents/README.md#create) - Create a agent that can be used within a conversation.
-* [list](docs/sdks/mistralagents/README.md#list) - List agent entities.
-* [get](docs/sdks/mistralagents/README.md#get) - Retrieve an agent entity.
-* [update](docs/sdks/mistralagents/README.md#update) - Update an agent entity.
-* [update_version](docs/sdks/mistralagents/README.md#update_version) - Update an agent version.
+* [get_budget](docs/sdks/billing/README.md#get_budget) - Get Budget
+* [get_subscription](docs/sdks/billing/README.md#get_subscription) - Get Subscription
 
-#### [beta.conversations](docs/sdks/conversations/README.md)
+### [Beta.Connectors](docs/sdks/connectors/README.md)
+
+* [create](docs/sdks/connectors/README.md#create) - Create a new connector.
+* [list](docs/sdks/connectors/README.md#list) - List all connectors.
+* [get_auth_url](docs/sdks/connectors/README.md#get_auth_url) - Get the auth URL for a connector.
+* [share](docs/sdks/connectors/README.md#share) - Share a private connector to the current workspace.
+* [unshare](docs/sdks/connectors/README.md#unshare) - Unshare a connector from the current workspace.
+* [share_to_organization](docs/sdks/connectors/README.md#share_to_organization) - Share a connector to the current organization.
+* [unshare_from_organization](docs/sdks/connectors/README.md#unshare_from_organization) - Unshare a connector from the current organization.
+* [activate_for_consumer](docs/sdks/connectors/README.md#activate_for_consumer) - Activate a connector for the given consumer (organization, workspace, user).
+* [deactivate_for_consumer](docs/sdks/connectors/README.md#deactivate_for_consumer) - Deactivate a connector for the current consumer (at organization, workspace or user level).
+* [~~call_tool~~](docs/sdks/connectors/README.md#call_tool) - Call Connector Tool :warning: **Deprecated**
+* [list_tools](docs/sdks/connectors/README.md#list_tools) - List tools for a connector.
+* [get_authentication_methods](docs/sdks/connectors/README.md#get_authentication_methods) - Get authentication methods for a connector.
+* [list_organization_credentials](docs/sdks/connectors/README.md#list_organization_credentials) - List organization credentials for a connector.
+* [list_workspace_credentials](docs/sdks/connectors/README.md#list_workspace_credentials) - List workspace credentials for a connector.
+* [list_user_credentials](docs/sdks/connectors/README.md#list_user_credentials) - List user credentials for a connector.
+* [delete_all_user_credentials](docs/sdks/connectors/README.md#delete_all_user_credentials) - Delete all user credentials for a connector.
+* [create_credentials](docs/sdks/connectors/README.md#create_credentials) - Create consumer credentials for a connector.
+* [update_credentials](docs/sdks/connectors/README.md#update_credentials) - Create or update consumer credentials for a connector.
+* [delete_credentials](docs/sdks/connectors/README.md#delete_credentials) - Delete credentials for a consumer.
+* [get](docs/sdks/connectors/README.md#get) - Get a connector.
+* [update](docs/sdks/connectors/README.md#update) - Update a connector.
+* [delete](docs/sdks/connectors/README.md#delete) - Delete a connector.
+
+### [Beta.Context.SearchIndexes](docs/sdks/searchindexes/README.md)
+
+* [create](docs/sdks/searchindexes/README.md#create) - Create a managed index
+* [list](docs/sdks/searchindexes/README.md#list) - List managed indexes
+* [get](docs/sdks/searchindexes/README.md#get) - Get a managed index
+* [update](docs/sdks/searchindexes/README.md#update) - Update a managed index schema
+* [delete](docs/sdks/searchindexes/README.md#delete) - Delete a managed index
+* [ingest_documents](docs/sdks/searchindexes/README.md#ingest_documents) - Ingest documents into a managed index
+* [delete_documents](docs/sdks/searchindexes/README.md#delete_documents) - Delete documents from a managed index
+* [search](docs/sdks/searchindexes/README.md#search) - Search a managed index
+* [navigate](docs/sdks/searchindexes/README.md#navigate) - Navigate to adjacent chunks
+* [read](docs/sdks/searchindexes/README.md#read) - Read chunks within a span
+* [grep](docs/sdks/searchindexes/README.md#grep) - Grep for a pattern within a source
+* [get_chunk](docs/sdks/searchindexes/README.md#get_chunk) - Get a single chunk by id
+* [get_index_summary](docs/sdks/searchindexes/README.md#get_index_summary) - Get Managed Index Summary
+* [generate_index_summary](docs/sdks/searchindexes/README.md#generate_index_summary) - Generate a summary field for a managed index
+* [set_index_summary](docs/sdks/searchindexes/README.md#set_index_summary) - Set Managed Index Summary
+
+### [Beta.Conversations](docs/sdks/conversations/README.md)
 
 * [start](docs/sdks/conversations/README.md#start) - Create a conversation and append entries to it.
 * [list](docs/sdks/conversations/README.md#list) - List all created conversations.
 * [get](docs/sdks/conversations/README.md#get) - Retrieve a conversation information.
+* [delete](docs/sdks/conversations/README.md#delete) - Delete a conversation.
 * [append](docs/sdks/conversations/README.md#append) - Append new entries to an existing conversation.
 * [get_history](docs/sdks/conversations/README.md#get_history) - Retrieve all entries in a conversation.
 * [get_messages](docs/sdks/conversations/README.md#get_messages) - Retrieve all messages in a conversation.
@@ -484,26 +609,28 @@ The documentation for the GCP SDK is available [here](packages/mistralai_gcp/REA
 * [append_stream](docs/sdks/conversations/README.md#append_stream) - Append new entries to an existing conversation.
 * [restart_stream](docs/sdks/conversations/README.md#restart_stream) - Restart a conversation starting from a given entry.
 
-#### [beta.libraries](docs/sdks/libraries/README.md)
+### [Beta.Libraries](docs/sdks/libraries/README.md)
 
 * [list](docs/sdks/libraries/README.md#list) - List all libraries you have access to.
 * [create](docs/sdks/libraries/README.md#create) - Create a new Library.
 * [get](docs/sdks/libraries/README.md#get) - Detailed information about a specific Library.
 * [delete](docs/sdks/libraries/README.md#delete) - Delete a library and all of it's document.
 * [update](docs/sdks/libraries/README.md#update) - Update a library.
+* [~~libraries_update_v1~~](docs/sdks/libraries/README.md#libraries_update_v1) - Update a library. :warning: **Deprecated**
 
-#### [beta.libraries.accesses](docs/sdks/accesses/README.md)
+#### [Beta.Libraries.Accesses](docs/sdks/accesses/README.md)
 
 * [list](docs/sdks/accesses/README.md#list) - List all of the access to this library.
 * [update_or_create](docs/sdks/accesses/README.md#update_or_create) - Create or update an access level.
 * [delete](docs/sdks/accesses/README.md#delete) - Delete an access level.
 
-#### [beta.libraries.documents](docs/sdks/documents/README.md)
+#### [Beta.Libraries.Documents](docs/sdks/documents/README.md)
 
-* [list](docs/sdks/documents/README.md#list) - List document in a given library.
+* [list](docs/sdks/documents/README.md#list) - List documents in a given library.
 * [upload](docs/sdks/documents/README.md#upload) - Upload a new document.
 * [get](docs/sdks/documents/README.md#get) - Retrieve the metadata of a specific document.
 * [update](docs/sdks/documents/README.md#update) - Update the metadata of a specific document.
+* [~~libraries_documents_update_v1~~](docs/sdks/documents/README.md#libraries_documents_update_v1) - Update the metadata of a specific document. :warning: **Deprecated**
 * [delete](docs/sdks/documents/README.md#delete) - Delete a document.
 * [text_content](docs/sdks/documents/README.md#text_content) - Retrieve the text content of a specific document.
 * [status](docs/sdks/documents/README.md#status) - Retrieve the processing status of a specific document.
@@ -511,23 +638,189 @@ The documentation for the GCP SDK is available [here](packages/mistralai_gcp/REA
 * [extracted_text_signed_url](docs/sdks/documents/README.md#extracted_text_signed_url) - Retrieve the signed URL of text extracted from a given document.
 * [reprocess](docs/sdks/documents/README.md#reprocess) - Reprocess a document.
 
-### [chat](docs/sdks/chat/README.md)
+### [Beta.Observability.Datasets](docs/sdks/datasets/README.md)
+
+* [create](docs/sdks/datasets/README.md#create) - Create a new empty dataset
+* [list](docs/sdks/datasets/README.md#list) - List existing datasets
+* [fetch](docs/sdks/datasets/README.md#fetch) - Get dataset by ID or slug
+* [delete](docs/sdks/datasets/README.md#delete) - Delete a dataset
+* [update](docs/sdks/datasets/README.md#update) - Patch dataset
+* [list_records](docs/sdks/datasets/README.md#list_records) - List existing records in the dataset
+* [create_record](docs/sdks/datasets/README.md#create_record) - Add a record to the dataset
+* [create_records](docs/sdks/datasets/README.md#create_records) - Add several records to the dataset
+* [import_from_file](docs/sdks/datasets/README.md#import_from_file) - Populate the dataset with records from an uploaded file
+* [import_from_spans](docs/sdks/datasets/README.md#import_from_spans) - Populate the dataset with records mapped from telemetry spans
+* [import_from_dataset_records](docs/sdks/datasets/README.md#import_from_dataset_records) - Populate the dataset with records from another dataset
+* [export_to_jsonl](docs/sdks/datasets/README.md#export_to_jsonl) - Export to the Files API and retrieve presigned URL to download the resulting JSONL file
+* [fetch_task](docs/sdks/datasets/README.md#fetch_task) - Get status of a dataset import task
+* [list_tasks](docs/sdks/datasets/README.md#list_tasks) - List import tasks for the given dataset
+
+#### [Beta.Observability.Datasets.Records](docs/sdks/datasetsrecords/README.md)
+
+* [fetch](docs/sdks/datasetsrecords/README.md#fetch) - Get the content of a given dataset record
+* [delete](docs/sdks/datasetsrecords/README.md#delete) - Delete a record from a dataset
+* [bulk_delete](docs/sdks/datasetsrecords/README.md#bulk_delete) - Delete multiple records from datasets
+* [update_payload](docs/sdks/datasetsrecords/README.md#update_payload) - Update a dataset record payload
+* [update_properties](docs/sdks/datasetsrecords/README.md#update_properties) - Update dataset record properties
+
+### [Beta.Observability.Evaluations](docs/sdks/evaluations/README.md)
+
+* [create_pipeline](docs/sdks/evaluations/README.md#create_pipeline) - Create a pipeline
+* [list_pipelines](docs/sdks/evaluations/README.md#list_pipelines) - List pipelines
+* [get_pipeline](docs/sdks/evaluations/README.md#get_pipeline) - Get a pipeline
+* [update_pipeline](docs/sdks/evaluations/README.md#update_pipeline) - Update a pipeline
+* [delete_pipeline](docs/sdks/evaluations/README.md#delete_pipeline) - Delete a pipeline
+* [list](docs/sdks/evaluations/README.md#list) - List evaluations for a project
+* [get](docs/sdks/evaluations/README.md#get) - Get evaluation by slug
+
+#### [Beta.Observability.Evaluations.Optimizations](docs/sdks/optimizations/README.md)
+
+* [list](docs/sdks/optimizations/README.md#list) - List optimizations with optional filters
+* [get](docs/sdks/optimizations/README.md#get) - Get an optimization by id (with its anchored evaluation + project)
+* [list_trials](docs/sdks/optimizations/README.md#list_trials) - List an optimization's trials with their observation runs (paginated)
+
+#### [Beta.Observability.Evaluations.Projects](docs/sdks/evaluationsprojects/README.md)
+
+* [list](docs/sdks/evaluationsprojects/README.md#list) - List projects
+* [get](docs/sdks/evaluationsprojects/README.md#get) - Get project by slug
+
+#### [Beta.Observability.Evaluations.Records](docs/sdks/evaluationsrecords/README.md)
+
+* [get](docs/sdks/evaluationsrecords/README.md#get) - Get a specific record from an evaluation run
+* [search](docs/sdks/evaluationsrecords/README.md#search) - Search records for an evaluation run with content filters
+
+#### [Beta.Observability.Evaluations.Runs](docs/sdks/evaluationsruns/README.md)
+
+* [search](docs/sdks/evaluationsruns/README.md#search) - Search evaluation runs with filters
+* [compare](docs/sdks/evaluationsruns/README.md#compare) - Compare candidate runs against a baseline run of the same evaluation
+* [search_all](docs/sdks/evaluationsruns/README.md#search_all) - Search evaluation runs across all evaluations
+* [get](docs/sdks/evaluationsruns/README.md#get) - Get a specific evaluation run by ID
+* [get_statistics](docs/sdks/evaluationsruns/README.md#get_statistics) - Get statistics for a specific evaluation run
+* [compute_statistics](docs/sdks/evaluationsruns/README.md#compute_statistics) - Compute statistics for a specific evaluation run with optional filters
+
+#### [Beta.Observability.Evaluations.Scorers](docs/sdks/scorers/README.md)
+
+* [list](docs/sdks/scorers/README.md#list) - List scorers
+* [create](docs/sdks/scorers/README.md#create) - Create a scorer
+* [get](docs/sdks/scorers/README.md#get) - Get a scorer by slug
+* [update](docs/sdks/scorers/README.md#update) - Edit a scorer
+
+### [Beta.Observability.Logs](docs/sdks/logs/README.md)
+
+* [search](docs/sdks/logs/README.md#search) - Search logs
+* [list](docs/sdks/logs/README.md#list) - Get log field definitions
+* [fetch_options](docs/sdks/logs/README.md#fetch_options) - Get options for a log field
+
+### [Beta.Observability.Spans](docs/sdks/spans/README.md)
+
+* [search_spans](docs/sdks/spans/README.md#search_spans) - Search spans
+* [aggregate](docs/sdks/spans/README.md#aggregate) - Aggregate spans
+* [aggregate_span_evaluations](docs/sdks/spans/README.md#aggregate_span_evaluations) - Aggregate span evaluations
+* [search_span_evaluations](docs/sdks/spans/README.md#search_span_evaluations) - Search span evaluations
+* [search_latest_span_evaluations](docs/sdks/spans/README.md#search_latest_span_evaluations) - Search latest span evaluations
+* [search_pipeline_results](docs/sdks/spans/README.md#search_pipeline_results) - Search pipeline results
+* [list_pipeline_result_fields](docs/sdks/spans/README.md#list_pipeline_result_fields) - Get pipeline result field definitions
+* [list_span_fields](docs/sdks/spans/README.md#list_span_fields) - Get span field definitions
+* [list_span_eval_fields](docs/sdks/spans/README.md#list_span_eval_fields) - Get span evaluation field definitions
+* [fetch_span_field_options](docs/sdks/spans/README.md#fetch_span_field_options) - Get options for a span field
+* [fetch_span_eval_field_options](docs/sdks/spans/README.md#fetch_span_eval_field_options) - Get options for a span evaluation field
+
+### [Beta.Observability.Traces](docs/sdks/traces/README.md)
+
+* [search](docs/sdks/traces/README.md#search) - Search traces
+* [aggregate](docs/sdks/traces/README.md#aggregate) - Aggregate traces
+* [get_trace_fields](docs/sdks/traces/README.md#get_trace_fields) - Get trace field definitions
+* [get_trace_by_id](docs/sdks/traces/README.md#get_trace_by_id) - Get trace by id
+* [get_trace_spans](docs/sdks/traces/README.md#get_trace_spans) - Get trace spans
+* [fetch_options](docs/sdks/traces/README.md#fetch_options) - Get options for a trace field
+* [get_span_by_id](docs/sdks/traces/README.md#get_span_by_id) - Get span by id
+
+### [Beta.Prompts](docs/sdks/betaprompts/README.md)
+
+* [list](docs/sdks/betaprompts/README.md#list) - ListPrompts
+* [create](docs/sdks/betaprompts/README.md#create) - CreatePrompt
+* [get](docs/sdks/betaprompts/README.md#get) - GetPrompt
+* [delete](docs/sdks/betaprompts/README.md#delete) - DeletePrompt
+* [update_metadata](docs/sdks/betaprompts/README.md#update_metadata) - UpdatePrompt
+* [list_versions](docs/sdks/betaprompts/README.md#list_versions) - ListPromptVersions
+* [create_version](docs/sdks/betaprompts/README.md#create_version) - CreatePromptVersion
+* [get_version](docs/sdks/betaprompts/README.md#get_version) - GetPromptVersion
+* [update_version_metadata](docs/sdks/betaprompts/README.md#update_version_metadata) - UpdatePromptVersionMetadata
+
+### [Beta.Rag.IngestionPipelineConfigurations](docs/sdks/ingestionpipelineconfigurations/README.md)
+
+* [list](docs/sdks/ingestionpipelineconfigurations/README.md#list) - List ingestion pipeline configurations
+* [register](docs/sdks/ingestionpipelineconfigurations/README.md#register) - Register Config
+* [update_run_info](docs/sdks/ingestionpipelineconfigurations/README.md#update_run_info) - Update Run Info
+
+### [Beta.ServiceAccounts](docs/sdks/serviceaccounts/README.md)
+
+* [create](docs/sdks/serviceaccounts/README.md#create) - Create Service Account
+* [list](docs/sdks/serviceaccounts/README.md#list) - List Service Accounts
+* [list_assignable_roles](docs/sdks/serviceaccounts/README.md#list_assignable_roles) - List Assignable Service Account Roles
+* [get](docs/sdks/serviceaccounts/README.md#get) - Get Service Account
+* [update](docs/sdks/serviceaccounts/README.md#update) - Update Service Account
+* [delete](docs/sdks/serviceaccounts/README.md#delete) - Delete Service Account
+* [set_roles](docs/sdks/serviceaccounts/README.md#set_roles) - Set Service Account Roles
+* [list_roles](docs/sdks/serviceaccounts/README.md#list_roles) - List Service Account Roles
+
+### [Beta.Skills](docs/sdks/skills/README.md)
+
+* [list](docs/sdks/skills/README.md#list) - ListSkills
+* [create](docs/sdks/skills/README.md#create) - CreateSkill
+* [get](docs/sdks/skills/README.md#get) - GetSkill
+* [delete](docs/sdks/skills/README.md#delete) - DeleteSkill
+* [update_metadata](docs/sdks/skills/README.md#update_metadata) - UpdateSkill
+* [list_versions](docs/sdks/skills/README.md#list_versions) - ListSkillVersions
+* [create_version](docs/sdks/skills/README.md#create_version) - CreateSkillVersion
+* [get_version](docs/sdks/skills/README.md#get_version) - GetSkillVersion
+* [update_version_metadata](docs/sdks/skills/README.md#update_version_metadata) - UpdateSkillVersionMetadata
+
+### [Beta.Triggers](docs/sdks/triggers/README.md)
+
+* [create](docs/sdks/triggers/README.md#create) - Create Trigger
+* [list](docs/sdks/triggers/README.md#list) - List Triggers
+* [get](docs/sdks/triggers/README.md#get) - Get Trigger
+* [delete](docs/sdks/triggers/README.md#delete) - Delete Trigger
+* [list_events](docs/sdks/triggers/README.md#list_events) - List Trigger Events
+
+### [Beta.Users](docs/sdks/users/README.md)
+
+* [get_identity](docs/sdks/users/README.md#get_identity) - Get Identity
+* [list_organizations](docs/sdks/users/README.md#list_organizations) - List Organizations
+* [list_workspaces](docs/sdks/users/README.md#list_workspaces) - List Workspaces
+* [whoami](docs/sdks/users/README.md#whoami) - Whoami
+
+### [Beta.Webhooks](docs/sdks/webhooks/README.md)
+
+* [list](docs/sdks/webhooks/README.md#list) - List Webhooks
+* [create](docs/sdks/webhooks/README.md#create) - Create Webhook
+* [get](docs/sdks/webhooks/README.md#get) - Get Webhook
+* [delete](docs/sdks/webhooks/README.md#delete) - Delete Webhook
+* [get_signing_secret](docs/sdks/webhooks/README.md#get_signing_secret) - Get Webhook Signing Secret
+
+### [Chat](docs/sdks/chat/README.md)
 
 * [complete](docs/sdks/chat/README.md#complete) - Chat Completion
 * [stream](docs/sdks/chat/README.md#stream) - Stream chat completion
 
-### [classifiers](docs/sdks/classifiers/README.md)
+### [Classifiers](docs/sdks/classifiers/README.md)
 
 * [moderate](docs/sdks/classifiers/README.md#moderate) - Moderations
 * [moderate_chat](docs/sdks/classifiers/README.md#moderate_chat) - Chat Moderations
 * [classify](docs/sdks/classifiers/README.md#classify) - Classifications
 * [classify_chat](docs/sdks/classifiers/README.md#classify_chat) - Chat Classifications
 
-### [embeddings](docs/sdks/embeddings/README.md)
+### [Embeddings](docs/sdks/embeddings/README.md)
 
 * [create](docs/sdks/embeddings/README.md#create) - Embeddings
 
-### [files](docs/sdks/files/README.md)
+### [Events](docs/sdks/events/README.md)
+
+* [get_stream_events](docs/sdks/events/README.md#get_stream_events) - Get Stream Events
+* [get_workflow_events](docs/sdks/events/README.md#get_workflow_events) - Get Workflow Events
+
+### [Files](docs/sdks/files/README.md)
 
 * [upload](docs/sdks/files/README.md#upload) - Upload File
 * [list](docs/sdks/files/README.md#list) - List Files
@@ -536,24 +829,12 @@ The documentation for the GCP SDK is available [here](packages/mistralai_gcp/REA
 * [download](docs/sdks/files/README.md#download) - Download File
 * [get_signed_url](docs/sdks/files/README.md#get_signed_url) - Get Signed Url
 
-### [fim](docs/sdks/fim/README.md)
+### [Fim](docs/sdks/fim/README.md)
 
 * [complete](docs/sdks/fim/README.md#complete) - Fim Completion
 * [stream](docs/sdks/fim/README.md#stream) - Stream fim completion
 
-### [fine_tuning](docs/sdks/finetuning/README.md)
-
-
-#### [fine_tuning.jobs](docs/sdks/jobs/README.md)
-
-* [list](docs/sdks/jobs/README.md#list) - Get Fine Tuning Jobs
-* [create](docs/sdks/jobs/README.md#create) - Create Fine Tuning Job
-* [get](docs/sdks/jobs/README.md#get) - Get Fine Tuning Job
-* [cancel](docs/sdks/jobs/README.md#cancel) - Cancel Fine Tuning Job
-* [start](docs/sdks/jobs/README.md#start) - Start Fine Tuning Job
-
-
-### [models](docs/sdks/models/README.md)
+### [Models](docs/sdks/models/README.md)
 
 * [list](docs/sdks/models/README.md#list) - List Models
 * [retrieve](docs/sdks/models/README.md#retrieve) - Retrieve Model
@@ -562,9 +843,101 @@ The documentation for the GCP SDK is available [here](packages/mistralai_gcp/REA
 * [archive](docs/sdks/models/README.md#archive) - Archive Fine Tuned Model
 * [unarchive](docs/sdks/models/README.md#unarchive) - Unarchive Fine Tuned Model
 
-### [ocr](docs/sdks/ocr/README.md)
+### [Ocr](docs/sdks/ocr/README.md)
 
 * [process](docs/sdks/ocr/README.md#process) - OCR
+
+### [Realtime.Sessions](docs/sdks/realtimesessions/README.md)
+
+* [create](docs/sdks/realtimesessions/README.md#create) - Create Client Session
+
+### [Responses](docs/sdks/responses/README.md)
+
+* [create](docs/sdks/responses/README.md#create) - Create Response
+* [count_input_tokens](docs/sdks/responses/README.md#count_input_tokens) - Count Input Tokens
+
+### [Watermarking](docs/sdks/watermarking/README.md)
+
+* [detect](docs/sdks/watermarking/README.md#detect) - Detections
+* [detect_multipart](docs/sdks/watermarking/README.md#detect_multipart) - Detections
+
+### [Workflows](docs/sdks/workflows/README.md)
+
+* [get_workflows](docs/sdks/workflows/README.md#get_workflows) - Get Workflows
+* [get_workflow_registrations](docs/sdks/workflows/README.md#get_workflow_registrations) - Get Workflow Registrations
+* [execute_workflow](docs/sdks/workflows/README.md#execute_workflow) - Execute Workflow
+* [~~execute_workflow_registration~~](docs/sdks/workflows/README.md#execute_workflow_registration) - Execute Workflow Registration :warning: **Deprecated**
+* [get_workflow](docs/sdks/workflows/README.md#get_workflow) - Get Workflow
+* [update_workflow](docs/sdks/workflows/README.md#update_workflow) - Update Workflow
+* [get_workflow_registration](docs/sdks/workflows/README.md#get_workflow_registration) - Get Workflow Registration
+* [bulk_archive_workflows](docs/sdks/workflows/README.md#bulk_archive_workflows) - Bulk Archive Workflows
+* [bulk_unarchive_workflows](docs/sdks/workflows/README.md#bulk_unarchive_workflows) - Bulk Unarchive Workflows
+* [add_workflow_tags](docs/sdks/workflows/README.md#add_workflow_tags) - Add Workflow Tags
+* [archive_workflow](docs/sdks/workflows/README.md#archive_workflow) - Archive Workflow
+* [unarchive_workflow](docs/sdks/workflows/README.md#unarchive_workflow) - Unarchive Workflow
+
+#### [Workflows.Deployments](docs/sdks/deployments/README.md)
+
+* [unharden_deployment](docs/sdks/deployments/README.md#unharden_deployment) - Unharden Deployment
+* [list_deployments](docs/sdks/deployments/README.md#list_deployments) - List Deployments
+* [create_deployment](docs/sdks/deployments/README.md#create_deployment) - Create Deployment
+* [update_deployment](docs/sdks/deployments/README.md#update_deployment) - Update Deployment
+* [delete_deployment](docs/sdks/deployments/README.md#delete_deployment) - Delete Deployment
+* [get_deployment](docs/sdks/deployments/README.md#get_deployment) - Get Deployment
+* [stop_deployment](docs/sdks/deployments/README.md#stop_deployment) - Stop Deployment
+* [start_deployment](docs/sdks/deployments/README.md#start_deployment) - Start Deployment
+* [restart_deployment](docs/sdks/deployments/README.md#restart_deployment) - Restart Deployment
+* [list_deployment_workers](docs/sdks/deployments/README.md#list_deployment_workers) - List Deployment Workers
+* [get_deployment_archive](docs/sdks/deployments/README.md#get_deployment_archive) - Get Deployment Archive
+* [create_deployment_archive](docs/sdks/deployments/README.md#create_deployment_archive) - Create Deployment Archive
+* [get_deployment_logs](docs/sdks/deployments/README.md#get_deployment_logs) - Get Deployment Logs
+* [stream_deployment_logs](docs/sdks/deployments/README.md#stream_deployment_logs) - Stream Deployment Logs
+
+#### [Workflows.Events](docs/sdks/workflowsevents/README.md)
+
+* [get_stream_events](docs/sdks/workflowsevents/README.md#get_stream_events) - Get Stream Events
+* [get_workflow_events](docs/sdks/workflowsevents/README.md#get_workflow_events) - Get Workflow Events
+
+#### [Workflows.Executions](docs/sdks/executions/README.md)
+
+* [get_workflow_execution](docs/sdks/executions/README.md#get_workflow_execution) - Get Workflow Execution
+* [get_workflow_execution_history](docs/sdks/executions/README.md#get_workflow_execution_history) - Get Workflow Execution History
+* [signal_workflow_execution](docs/sdks/executions/README.md#signal_workflow_execution) - Signal Workflow Execution
+* [query_workflow_execution](docs/sdks/executions/README.md#query_workflow_execution) - Query Workflow Execution
+* [terminate_workflow_execution](docs/sdks/executions/README.md#terminate_workflow_execution) - Terminate Workflow Execution
+* [batch_terminate_workflow_executions](docs/sdks/executions/README.md#batch_terminate_workflow_executions) - Batch Terminate Workflow Executions
+* [cancel_workflow_execution](docs/sdks/executions/README.md#cancel_workflow_execution) - Cancel Workflow Execution
+* [batch_cancel_workflow_executions](docs/sdks/executions/README.md#batch_cancel_workflow_executions) - Batch Cancel Workflow Executions
+* [reset_workflow](docs/sdks/executions/README.md#reset_workflow) - Reset Workflow
+* [update_workflow_execution](docs/sdks/executions/README.md#update_workflow_execution) - Update Workflow Execution
+* [get_workflow_execution_trace_info](docs/sdks/executions/README.md#get_workflow_execution_trace_info) - Get Workflow Execution Trace Info
+* [get_workflow_execution_trace_otel](docs/sdks/executions/README.md#get_workflow_execution_trace_otel) - Get Workflow Execution Trace Otel
+* [get_workflow_execution_trace_summary](docs/sdks/executions/README.md#get_workflow_execution_trace_summary) - Get Workflow Execution Trace Summary
+* [get_workflow_execution_trace_events](docs/sdks/executions/README.md#get_workflow_execution_trace_events) - Get Workflow Execution Trace Events
+* [stream](docs/sdks/executions/README.md#stream) - Stream
+* [get_workflow_execution_logs](docs/sdks/executions/README.md#get_workflow_execution_logs) - Get Workflow Execution Logs
+* [stream_workflow_execution_logs](docs/sdks/executions/README.md#stream_workflow_execution_logs) - Stream Workflow Execution Logs
+
+#### [Workflows.Metrics](docs/sdks/metrics/README.md)
+
+* [get_workflow_metrics](docs/sdks/metrics/README.md#get_workflow_metrics) - Get Workflow Metrics
+
+#### [Workflows.Runs](docs/sdks/workflowsruns/README.md)
+
+* [list_runs](docs/sdks/workflowsruns/README.md#list_runs) - List Runs
+* [get_run](docs/sdks/workflowsruns/README.md#get_run) - Get Run
+* [get_run_history](docs/sdks/workflowsruns/README.md#get_run_history) - Get Run History
+
+#### [Workflows.Schedules](docs/sdks/schedules/README.md)
+
+* [get_schedules](docs/sdks/schedules/README.md#get_schedules) - Get Schedules
+* [schedule_workflow](docs/sdks/schedules/README.md#schedule_workflow) - Schedule Workflow
+* [get_schedule](docs/sdks/schedules/README.md#get_schedule) - Get Schedule
+* [unschedule_workflow](docs/sdks/schedules/README.md#unschedule_workflow) - Unschedule Workflow
+* [update_schedule](docs/sdks/schedules/README.md#update_schedule) - Update Schedule
+* [pause_schedule](docs/sdks/schedules/README.md#pause_schedule) - Pause Schedule
+* [resume_schedule](docs/sdks/schedules/README.md#resume_schedule) - Resume Schedule
+* [trigger_schedule](docs/sdks/schedules/README.md#trigger_schedule) - Trigger Schedule
 
 </details>
 <!-- End Available Resources and Operations [operations] -->
@@ -582,12 +955,12 @@ The stream is also a [Context Manager][context-manager] and can be used with the
 underlying connection when the context is exited.
 
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.beta.conversations.start_stream(inputs=[
@@ -597,7 +970,11 @@ with Mistral(
             "tool_call_id": "<id>",
             "result": "<value>",
         },
-    ], stream=True)
+    ], completion_args={
+        "response_format": {
+            "type": "text",
+        },
+    })
 
     with res as event_stream:
         for event in event_stream:
@@ -611,6 +988,68 @@ with Mistral(
 [context-manager]: https://book.pythontips.com/en/latest/context_managers.html
 <!-- End Server-sent event streaming [eventstream] -->
 
+<!-- Start Json Streaming [jsonl] -->
+## Json Streaming
+
+Json Streaming ([jsonl][jsonl-format] / [x-ndjson][x-ndjson]) content type can be used to stream content from certain operations. These operations will expose the stream as [Generator][generator] that
+can be consumed using a simple `for` loop. The loop will
+terminate when the server no longer has any events to send and closes the
+underlying connection.
+
+The stream is also a [Context Manager][context-manager] and can be used with the `with` statement and will close the
+underlying connection when the context is exited.
+
+```python
+from mistralai.client import Mistral
+import os
+
+
+with Mistral(
+    api_key=os.getenv("MISTRAL_API_KEY"),
+) as mistral:
+
+    res = mistral.beta.context.search_indexes.generate_index_summary(language="en", index_name="<value>", force=False)
+
+    with res as jsonl_stream:
+        for event in jsonl_stream:
+            # handle event
+            print(event, flush=True)
+
+```
+
+[jsonl-format]: https://jsonlines.org/
+[x-ndjson]: https://github.com/ndjson/ndjson-spec
+[generator]: https://book.pythontips.com/en/latest/generators.html
+[context-manager]: https://book.pythontips.com/en/latest/context_managers.html
+<!-- End Json Streaming [jsonl] -->
+
+<!-- Start Pagination [pagination] -->
+## Pagination
+
+Some of the endpoints in this SDK support pagination. To use pagination, you make your SDK calls as usual, but the
+returned response object will have a `Next` method that can be called to pull down the next group of results. If the
+return value of `Next` is `None`, then there are no more pages to be fetched.
+
+Here's an example of one such pagination call:
+```python
+from mistralai.client import Mistral
+import os
+
+
+with Mistral(
+    api_key=os.getenv("MISTRAL_API_KEY"),
+) as mistral:
+
+    res = mistral.beta.prompts.list()
+
+    while res is not None:
+        # Handle items
+
+        res = res.next()
+
+```
+<!-- End Pagination [pagination] -->
+
 <!-- Start File uploads [file-upload] -->
 ## File uploads
 
@@ -622,12 +1061,12 @@ Certain SDK methods accept file objects as part of a request body or multi-part 
 >
 
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.beta.libraries.documents.upload(library_id="a02150d9-5ee0-4877-b62c-28b1fcdf3b76", file={
@@ -648,39 +1087,43 @@ Some of the endpoints in this SDK support retries. If you use the SDK without an
 
 To change the default retry strategy for a single API call, simply provide a `RetryConfig` object to the call:
 ```python
-from mistralai import Mistral
-from mistralai.utils import BackoffStrategy, RetryConfig
+from mistralai.client import Mistral
+from mistralai.client.utils import BackoffStrategy, RetryConfig
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.models.list(,
+    res = mistral.beta.prompts.list(,
         RetryConfig("backoff", BackoffStrategy(1, 50, 1.1, 100), False))
 
-    # Handle response
-    print(res)
+    while res is not None:
+        # Handle items
+
+        res = res.next()
 
 ```
 
 If you'd like to override the default retry strategy for all operations that support retries, you can use the `retry_config` optional parameter when initializing the SDK:
 ```python
-from mistralai import Mistral
-from mistralai.utils import BackoffStrategy, RetryConfig
+from mistralai.client import Mistral
+from mistralai.client.utils import BackoffStrategy, RetryConfig
 import os
 
 
 with Mistral(
     retry_config=RetryConfig("backoff", BackoffStrategy(1, 50, 1.1, 100), False),
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.models.list()
+    res = mistral.beta.prompts.list()
 
-    # Handle response
-    print(res)
+    while res is not None:
+        # Handle items
+
+        res = res.next()
 
 ```
 <!-- End Retries [retries] -->
@@ -688,7 +1131,7 @@ with Mistral(
 <!-- Start Error Handling [errors] -->
 ## Error Handling
 
-[`MistralError`](./src/mistralai/models/mistralerror.py) is the base class for all HTTP error responses. It has the following properties:
+[`MistralError`](./src/mistralai/client/errors/mistralerror.py) is the base class for all HTTP error responses. It has the following properties:
 
 | Property           | Type             | Description                                                                             |
 | ------------------ | ---------------- | --------------------------------------------------------------------------------------- |
@@ -701,24 +1144,23 @@ with Mistral(
 
 ### Example
 ```python
-import mistralai
-from mistralai import Mistral, models
+from mistralai.client import Mistral, errors
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
     res = None
     try:
 
-        res = mistral.models.list()
+        res = mistral.beta.service_accounts.create(name="<value>", workspace_id="cf2146d0-158c-4b19-b8b1-ca0c68f41143")
 
         # Handle response
         print(res)
 
 
-    except models.MistralError as e:
+    except errors.MistralError as e:
         # The base class for HTTP error responses
         print(e.message)
         print(e.status_code)
@@ -727,15 +1169,15 @@ with Mistral(
         print(e.raw_response)
 
         # Depending on the method different errors may be thrown
-        if isinstance(e, models.HTTPValidationError):
-            print(e.data.detail)  # Optional[List[mistralai.ValidationError]]
+        if isinstance(e, errors.HTTPValidationError):
+            print(e.data.detail)  # Optional[List[models.ValidationError]]
 ```
 
 ### Error Classes
 **Primary error:**
-* [`MistralError`](./src/mistralai/models/mistralerror.py): The base class for HTTP error responses.
+* [`MistralError`](./src/mistralai/client/errors/mistralerror.py): The base class for HTTP error responses.
 
-<details><summary>Less common errors (6)</summary>
+<details><summary>Less common errors (8)</summary>
 
 <br />
 
@@ -745,9 +1187,11 @@ with Mistral(
     * [`httpx.TimeoutException`](https://www.python-httpx.org/exceptions/#httpx.TimeoutException): HTTP request timed out.
 
 
-**Inherit from [`MistralError`](./src/mistralai/models/mistralerror.py)**:
-* [`HTTPValidationError`](./src/mistralai/models/httpvalidationerror.py): Validation Error. Status code `422`. Applicable to 47 of 68 methods.*
-* [`ResponseValidationError`](./src/mistralai/models/responsevalidationerror.py): Type mismatch between the response data and the expected Pydantic model. Provides access to the Pydantic validation error via the `cause` attribute.
+**Inherit from [`MistralError`](./src/mistralai/client/errors/mistralerror.py)**:
+* [`HTTPValidationError`](./src/mistralai/client/errors/httpvalidationerror.py): Validation Error. Status code `422`. Applicable to 189 of 303 methods.*
+* [`ObservabilityError`](./src/mistralai/client/errors/observabilityerror.py): Bad Request - Invalid request parameters or data. Applicable to 64 of 303 methods.*
+* [`ConnectorErrorResponse`](./src/mistralai/client/errors/connectorerrorresponse.py): Applicable to 4 of 303 methods.*
+* [`ResponseValidationError`](./src/mistralai/client/errors/responsevalidationerror.py): Type mismatch between the response data and the expected Pydantic model. Provides access to the Pydantic validation error via the `cause` attribute.
 
 </details>
 
@@ -761,26 +1205,30 @@ with Mistral(
 
 You can override the default server globally by passing a server name to the `server: str` optional parameter when initializing the SDK client instance. The selected server will then be used as the default on the operations that use it. This table lists the names associated with the available servers:
 
-| Name | Server                   | Description          |
-| ---- | ------------------------ | -------------------- |
-| `eu` | `https://api.mistral.ai` | EU Production server |
+| Name     | Server                      | Description              |
+| -------- | --------------------------- | ------------------------ |
+| `global` | `https://api.mistral.ai`    | Global Production server |
+| `eu`     | `https://api.eu.mistral.ai` | EU Production server     |
+| `us`     | `https://api.us.mistral.ai` | US Production server     |
 
 #### Example
 
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    server="eu",
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    server="global",
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.models.list()
+    res = mistral.beta.prompts.list()
 
-    # Handle response
-    print(res)
+    while res is not None:
+        # Handle items
+
+        res = res.next()
 
 ```
 
@@ -788,19 +1236,21 @@ with Mistral(
 
 The default server can also be overridden globally by passing a URL to the `server_url: str` optional parameter when initializing the SDK client instance. For example:
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
     server_url="https://api.mistral.ai",
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.models.list()
+    res = mistral.beta.prompts.list()
 
-    # Handle response
-    print(res)
+    while res is not None:
+        # Handle items
+
+        res = res.next()
 
 ```
 <!-- End Server Selection [server] -->
@@ -808,14 +1258,14 @@ with Mistral(
 <!-- Start Custom HTTP Client [http-client] -->
 ## Custom HTTP Client
 
-The Python SDK makes API calls using the [httpx](https://www.python-httpx.org/) HTTP library.  In order to provide a convenient way to configure timeouts, cookies, proxies, custom headers, and other low-level configuration, you can initialize the SDK client with your own HTTP client instance.
+The Python SDK makes API calls using the [httpx2](https://httpx2.pydantic.dev/) HTTP library.  In order to provide a convenient way to configure timeouts, cookies, proxies, custom headers, and other low-level configuration, you can initialize the SDK client with your own HTTP client instance.
 Depending on whether you are using the sync or async version of the SDK, you can pass an instance of `HttpClient` or `AsyncHttpClient` respectively, which are Protocol's ensuring that the client has the necessary methods to make API calls.
 This allows you to wrap the client with your own custom logic, such as adding custom headers, logging, or error handling, or you can just pass an instance of `httpx.Client` or `httpx.AsyncClient` directly.
 
 For example, you could specify a header for every request that this sdk makes as follows:
 ```python
-from mistralai import Mistral
-import httpx
+from mistralai.client import Mistral
+import httpx2 as httpx
 
 http_client = httpx.Client(headers={"x-custom-header": "someValue"})
 s = Mistral(client=http_client)
@@ -823,9 +1273,9 @@ s = Mistral(client=http_client)
 
 or you could wrap the client with your own custom logic:
 ```python
-from mistralai import Mistral
-from mistralai.httpclient import AsyncHttpClient
-import httpx
+from mistralai.client import Mistral
+from mistralai.client.httpclient import AsyncHttpClient
+import httpx2 as httpx
 
 class CustomClient(AsyncHttpClient):
     client: AsyncHttpClient
@@ -884,6 +1334,9 @@ class CustomClient(AsyncHttpClient):
 
 s = Mistral(async_client=CustomClient(httpx.AsyncClient()))
 ```
+### httpx2
+
+This SDK is generated against [httpx2](https://httpx2.pydantic.dev/), Pydantic's maintained fork of `httpx`. The fork keeps the same public API, so everything above applies unchanged - `httpx2.Client` and `httpx2.AsyncClient` are what the SDK expects.
 <!-- End Custom HTTP Client [http-client] -->
 
 <!-- Start Authentication [security] -->
@@ -899,15 +1352,35 @@ This SDK supports the following security scheme globally:
 
 To authenticate with the API the `api_key` parameter must be set when initializing the SDK client instance. For example:
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.models.list()
+    res = mistral.beta.prompts.list()
+
+    while res is not None:
+        # Handle items
+
+        res = res.next()
+
+```
+
+### Per-Operation Security Schemes
+
+Some operations in this SDK require the security scheme to be specified at the request level. For example:
+```python
+from mistralai.client import Mistral, models
+
+
+with Mistral() as mistral:
+
+    res = mistral.beta.users.get_identity(security=models.UsersAPIGetIdentitySecurity(
+
+    ))
 
     # Handle response
     print(res)
@@ -923,23 +1396,25 @@ The `Mistral` class implements the context manager protocol and registers a fina
 [context-manager]: https://docs.python.org/3/reference/datamodel.html#context-managers
 
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 def main():
 
     with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
         # Rest of application here...
+        pass
 
 
 # Or when using async:
 async def amain():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
         # Rest of application here...
+        pass
 ```
 <!-- End Resource Management [resource-management] -->
 
@@ -950,11 +1425,11 @@ You can setup your SDK to emit debug logs for SDK requests and responses.
 
 You can pass your own logger class directly into your SDK.
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import logging
 
 logging.basicConfig(level=logging.DEBUG)
-s = Mistral(debug_logger=logging.getLogger("mistralai"))
+s = Mistral(debug_logger=logging.getLogger("mistralai.client"))
 ```
 
 You can also enable a default debug logger by setting an environment variable `MISTRAL_DEBUG` to true.
@@ -972,9 +1447,198 @@ Generally, the SDK will work well with most IDEs out of the box. However, when u
 
 <!-- Placeholder for Future Speakeasy SDK Sections -->
 
+
+## Telemetry & Observability
+
+The SDK can emit [OpenTelemetry](https://opentelemetry.io/) traces for the API calls it makes (chat, agents, embeddings, OCR, …), following the
+[GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/).
+Spans capture the operation, model, token usage, and — unless redacted — the input/output messages and tool calls. Telemetry is **opt-in** and lives in the `mistralai.extra.observability` module.
+
+### Installation
+
+Install the `telemetry` extra:
+
+```bash
+pip install "mistralai[telemetry]"
+# or: uv add "mistralai[telemetry]"
+```
+
+### Enabling telemetry
+
+Either set an environment variable before creating the client:
+
+```bash
+export MISTRAL_SDK_TELEMETRY=dedicated   # dedicated | global | false
+```
+
+or configure it in code:
+
+```python
+import os
+from mistralai.client import Mistral
+from mistralai.extra.observability import configure_telemetry
+
+with Mistral(api_key=os.environ["MISTRAL_API_KEY"]) as client:
+    # Dedicated mode (default): the SDK creates and owns an OTLP exporter that
+    # ships spans to the Mistral telemetry endpoint. Spans are redacted before
+    # export.
+    configure_telemetry(client)
+
+    client.chat.complete(
+        model="mistral-small-latest",
+        messages=[{"role": "user", "content": "Hello!"}],
+    )
+```
+
+In dedicated mode, traces go to `/telemetry/v1/traces` on the client's `server_url` if one is set, otherwise to `https://api.mistral.ai`, including for the named `eu`/`us` servers. The regional hosts do not serve that route, so use `server="eu"` rather than `server_url="https://api.eu.mistral.ai"`. Set `MISTRAL_OTLP_TRACES_ENDPOINT` to send traces to a separate collector.
+
+The exporter authenticates like API calls: an explicit `api_key`, then the token at `MISTRAL_SA_TOKEN_PATH` (re-read on every export, so rotation is picked up), then `MISTRAL_API_KEY`.
+
+Telemetry never fails an API call. If telemetry enabled through `MISTRAL_SDK_TELEMETRY` cannot be set up, for example because no credential is available or the `telemetry` extra is not installed, the client logs one warning and keeps working without telemetry. An explicit `configure_telemetry(client)` call raises instead.
+
+### Provider modes
+
+`configure_telemetry(client, provider=...)` selects where spans go and who owns the export pipeline:
+
+| `provider` | Who owns the exporter | Where spans go | Redaction |
+| ---------- | --------------------- | -------------- | --------- |
+| `"dedicated"` (default) | The SDK | Mistral telemetry endpoint | Applied automatically |
+| `"global"` | Your application | Your global OpenTelemetry provider | **Not** applied — you need to wrap your own exporter |
+| a `TracerProvider` | Your application | The provider you pass | **Not** applied — you need to wrap your own exporter |
+
+In `global`/custom modes your application owns the pipeline, so the `redaction` argument is ignored (a warning is logged). Wrap your own exporter with `RedactingSpanExporter` to redact spans there:
+
+```python
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from mistralai.extra.observability import RedactingSpanExporter, configure_telemetry
+
+provider = TracerProvider()
+provider.add_span_processor(
+    BatchSpanProcessor(RedactingSpanExporter(OTLPSpanExporter()))
+)
+trace.set_tracer_provider(provider)
+
+# SDK spans now flow through your global provider (already redacted above).
+configure_telemetry(client, provider="global")
+```
+
+### Redaction
+
+In dedicated mode, redaction is on by default. Control it with the `redaction` argument, which also accepts any of the reusable policies from `mistralai.extra.observability`:
+
+```python
+from mistralai.extra.observability import AttributeRedactionPolicy
+
+configure_telemetry(client)                                        # default policy (regex)
+configure_telemetry(client, redaction=AttributeRedactionPolicy())  # very conservative key-oriented policy
+configure_telemetry(client, redaction=False)                       # disabled - no redaction
+configure_telemetry(                                               # custom callback to control how attributes are redacted
+    client,
+    redaction=lambda key, value: None if "email" in key else value,
+)
+```
+
+| Policy | Strategy | Trade-off |
+| ------ | -------- | --------- |
+| `RegexRedactionPolicy` (default, `redaction=True`) | Content-oriented: keeps keys and structure, redacts matched substrings (secret tokens plus PII — emails, card-like sequences, IPv4). | Redacts most sensitive data while preserving observability value; may miss free-form PII or secrets not in the pattern set. |
+| `AttributeRedactionPolicy` | Key-oriented: redacts whole values for sensitive keys (explicit set, fragment match, or non-primitive value), then scans kept values for secret token patterns. | Very conservative, but erases most prompt/response content. |
+| `CallbackRedactionPolicy` (`redaction=<callable>`) | Your `(key, value) -> value \| None` masker per attribute; return `None` to drop the attribute. | Full control; you own the logic. |
+
+The built-in defaults are exported as constants, so you can extend them instead of replacing them wholesale:
+
+```python
+import re
+
+from mistralai.extra.observability import (
+    DEFAULT_PII_SECRET_PATTERNS,
+    DEFAULT_SENSITIVE_ATTRIBUTE_KEYS,
+    AttributeRedactionPolicy,
+    RegexRedactionPolicy,
+)
+
+# Content-oriented: add a custom secret pattern to the default set.
+configure_telemetry(
+    client,
+    redaction=RegexRedactionPolicy(
+        patterns=(*DEFAULT_PII_SECRET_PATTERNS, re.compile(r"\bacme-[a-z0-9]{16}\b")),
+    ),
+)
+
+# Key-oriented: mask an extra application attribute on top of the defaults.
+configure_telemetry(
+    client,
+    redaction=AttributeRedactionPolicy(
+        sensitive_keys=DEFAULT_SENSITIVE_ATTRIBUTE_KEYS | {"app.customer.email"},
+    ),
+)
+```
+
+*Note: the `RedactingSpanExporter` primitive is reusable by any OpenTelemetry application, independent of the Mistral client.*
+
+### Environment variables
+
+| Variable | Description | Default |
+| -------- | ----------- | ------- |
+| `MISTRAL_SDK_TELEMETRY` | Auto-enable telemetry: `dedicated`, `global`, or `false`. | unset (disabled) |
+| `MISTRAL_OTLP_TRACES_ENDPOINT` | Override the OTLP traces endpoint used in dedicated mode. | Client `server_url` + `/telemetry/v1/traces` if set, otherwise `https://api.mistral.ai/telemetry/v1/traces` |
+| `MISTRAL_SDK_DEBUG_TRACING` | Set to `true` for verbose tracing logs. | `false` |
+| `MISTRAL_API_KEY` | Used as the bearer token for the dedicated-mode exporter when the client has no `api_key` and no service-account token. | — |
+
+Runnable examples live in [`examples/mistral/observability`](/examples/mistral/observability).
+
+## Voice Agents
+
+`client.audio.sessions.init()` opens a live, bidirectional voice session on top of the generated `audio.sessions` REST methods, which stay available for plain session CRUD. Install the extra; system audio also needs PortAudio (`brew install portaudio` on macOS).
+
+```bash
+pip install "mistralai[voice-agents]"
+```
+
+```python
+import asyncio
+
+from mistralai.client import Mistral
+from mistralai.extra.voice_agents import DefaultAudioInterface, WebSearchTool, function_tool
+
+
+@function_tool(filler={"text": "Let me check the weather."}, timeout_ms=15000)
+async def get_weather(city: str) -> dict[str, object]:
+    """Return the current weather for a city."""
+    return {"city": city, "temp_c": 21, "conditions": "sunny"}
+
+
+async def main() -> None:
+    async with Mistral() as client:
+        session = await client.audio.sessions.init(
+            stt={"model": "voxtral-mini-transcribe-realtime-3"},
+            tts={"model": "voxtral-mini-tts-3"},
+            instructions="Be concise. Use get_weather for weather.",
+            welcome_message="Hey. Ask me about the weather somewhere.",
+            tools=[WebSearchTool(), get_weather],
+            audio_interface=DefaultAudioInterface(),
+        )
+        session.on("transcript", lambda event: print(event.role, event.content))
+        session.on("error", lambda event: print(event.model_dump_json()))
+        async with session:
+            await session.wait()
+
+
+asyncio.run(main())
+```
+
+`init()` creates the remote session and returns it ready to connect; it does not join the room or open audio. Register callbacks, then call `await session.connect()` or enter `async with session` within the session's join window. `await session.close()` gives the session up without connecting. A missing microphone or a missing extra fails `init()` before any session is created.
+
+Omit `audio_interface` to drive 48 kHz mono signed 16-bit PCM yourself: register an `audio` callback and call `session.send_audio()` after `connect()`.
+
+Tool declarations, saved agents and versions, event semantics and migration from the standalone `mistralai-voice-agents` package are covered in [the voice agents guide](/src/mistralai/extra/voice_agents/README.md). The runnable examples live in [`examples/audio/voice_agents`](/examples/audio/voice_agents).
+
+
 # Development
 
 ## Contributions
 
-While we value open-source contributions to this SDK, this library is generated programmatically. Any manual changes added to internal files will be overwritten on the next generation. 
-We look forward to hearing your feedback. Feel free to open a PR or an issue with a proof of concept and we'll do our best to include it in a future release. 
+While we value open-source contributions to this SDK, this library is generated programmatically. Any manual changes added to internal files will be overwritten on the next generation.
+We look forward to hearing your feedback. Feel free to open a PR or an issue with a proof of concept and we'll do our best to include it in a future release.

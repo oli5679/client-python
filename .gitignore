@@ -1,9 +1,10 @@
+.env.local
+.idea
 **/__pycache__/
 **/.speakeasy/temp/
 **/.speakeasy/logs/
 .vscode/
 .speakeasy/reports
-README-PYPI.md
 .venv/
 pyrightconfig.json
 src/*.egg-info/

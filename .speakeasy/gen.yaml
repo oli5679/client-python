@@ -8,57 +8,137 @@ generation:
   useClassNamesForArrayFields: true
   fixes:
     nameResolutionDec2023: true
-    nameResolutionFeb2025: false
+    nameResolutionFeb2025: true
     parameterOrderingFeb2024: true
     requestResponseComponentNamesFeb2024: true
-    securityFeb2025: false
-    sharedErrorComponentsApr2025: false
+    securityFeb2025: true
+    sharedErrorComponentsApr2025: true
+    sharedNestedComponentsJan2026: true
+    nameOverrideFeb2026: true
+    openSingleValueEnumsOct2026: false
+    methodSignaturesApr2024: true
   auth:
     oAuth2ClientCredentialsEnabled: true
     oAuth2PasswordEnabled: false
+    hoistGlobalSecurity: true
+  inferSSEOverload: true
+  schemas:
+    allOfMergeStrategy: shallowMerge
+  requestBodyFieldName: ""
+  versioningStrategy: automatic
+  persistentEdits:
+    enabled: "false"
   tests:
     generateTests: true
     generateNewTests: false
     skipResponseBodyAssertions: false
 python:
-  version: 1.9.11
+  version: 3.11.0
   additionalDependencies:
     dev:
       pytest: ^8.2.2
       pytest-asyncio: ^0.23.7
+    main: {}
   allowedRedefinedBuiltins:
     - id
     - object
+    - input
+    - dir
+  asyncMode: both
   authors:
     - Mistral
   baseErrorName: MistralError
+  bodyVariantOverloads: false
   clientServerStatusCodesAsErrors: true
+  compileCommands:
+    - - uv
+      - lock
+    - - uv
+      - run
+      - python
+      - scripts/prepare_readme.py
+    - - uv
+      - sync
+      - --dev
+    - - uv
+      - run
+      - python
+      - -m
+      - compileall
+      - -q
+      - .
+    - - uv
+      - run
+      - python
+      - -m
+      - pylint
+      - -j=1
+      - src/mistralai/client
+    - - uv
+      - run
+      - python
+      - -m
+      - mypy
+      - src/mistralai/client
+    - - uv
+      - run
+      - python
+      - -m
+      - pyright
+      - src/mistralai/client
+  constFieldCasing: normal
   defaultErrorName: SDKError
   description: Python Client SDK for the Mistral AI API.
+  durationFormat: false
   enableCustomCodeRegions: true
   enumFormat: union
   envVarPrefix: MISTRAL
+  errorSchemaValidation: true
+  eventStreamClassNames:
+    async: EventStreamAsync
+    sync: EventStream
   fixFlags:
+    asyncPaginationSep2025: true
+    conflictResistantModelImportsFeb2026: true
     responseRequiredSep2024: true
+  flatAdditionalProperties: true
   flattenGlobalSecurity: true
   flattenRequests: true
   flatteningOrder: parameters-first
+  forwardCompatibleEnumsByDefault: true
+  forwardCompatibleUnionsByDefault: tagged-only
+  httpClientLibrary: httpx2
   imports:
     option: openapi
     paths:
       callbacks: ""
-      errors: ""
+      errors: errors
       operations: ""
       shared: ""
       webhooks: ""
+  inferUnionDiscriminators: true
   inputModelSuffix: input
-  maxMethodParams: 15
+  inputTypedDictSuffix: TypedDict
+  license: ""
+  maxMethodParams: 999
   methodArguments: infer-optional-args
-  moduleName: ""
+  methodTimeoutArgument: timeout-ms
+  methodTimeoutUnits: milliseconds
+  modelSerializationMethods: false
+  moduleName: mistralai.client
+  multipartArrayFormat: standard
+  optionalDependencies: {}
   outputModelSuffix: output
-  packageManager: poetry
+  packageManager: uv
   packageName: mistralai
+  preApplyUnionDiscriminators: true
+  preserveUnknownFields: false
   pytestFilterWarnings: []
   pytestTimeout: 0
+  rawResponseHelpers: false
   responseFormat: flat
+  responseSchemaValidation: true
+  sseFlatResponse: false
   templateVersion: v2
+  useAsyncHooks: false
+  uuidFormat: false

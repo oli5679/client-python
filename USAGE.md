@@ -5,20 +5,22 @@ This example shows how to create chat completions.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
-    res = mistral.chat.complete(model="mistral-small-latest", messages=[
+    res = mistral.chat.complete(model="mistral-large-latest", messages=[
         {
-            "content": "Who is the best French painter? Answer in one short sentence.",
             "role": "user",
+            "content": "Who is the best French painter? Answer in one short sentence.",
         },
-    ], stream=False)
+    ], stream=False, response_format={
+        "type": "text",
+    })
 
     # Handle response
     print(res)
@@ -27,24 +29,27 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
-        res = await mistral.chat.complete_async(model="mistral-small-latest", messages=[
+        res = await mistral.chat.complete_async(model="mistral-large-latest", messages=[
             {
-                "content": "Who is the best French painter? Answer in one short sentence.",
                 "role": "user",
+                "content": "Who is the best French painter? Answer in one short sentence.",
             },
-        ], stream=False)
+        ], stream=False, response_format={
+            "type": "text",
+        })
 
         # Handle response
         print(res)
@@ -58,18 +63,18 @@ This example shows how to upload a file.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.files.upload(file={
         "file_name": "example.file",
         "content": open("example.file", "rb"),
-    })
+    }, visibility="workspace", purpose="batch")
 
     # Handle response
     print(res)
@@ -78,22 +83,23 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.files.upload_async(file={
             "file_name": "example.file",
             "content": open("example.file", "rb"),
-        })
+        }, visibility="workspace", purpose="batch")
 
         # Handle response
         print(res)
@@ -107,20 +113,22 @@ This example shows how to create agents completions.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.agents.complete(messages=[
         {
-            "content": "Who is the best French painter? Answer in one short sentence.",
             "role": "user",
+            "content": "Who is the best French painter? Answer in one short sentence.",
         },
-    ], agent_id="<id>", stream=False)
+    ], agent_id="<id>", stream=False, response_format={
+        "type": "text",
+    })
 
     # Handle response
     print(res)
@@ -129,24 +137,27 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.agents.complete_async(messages=[
             {
-                "content": "Who is the best French painter? Answer in one short sentence.",
                 "role": "user",
+                "content": "Who is the best French painter? Answer in one short sentence.",
             },
-        ], agent_id="<id>", stream=False)
+        ], agent_id="<id>", stream=False, response_format={
+            "type": "text",
+        })
 
         # Handle response
         print(res)
@@ -160,12 +171,12 @@ This example shows how to create embedding request.
 
 ```python
 # Synchronous Example
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.embeddings.create(model="mistral-embed", inputs=[
@@ -180,16 +191,17 @@ with Mistral(
 </br>
 
 The same SDK client can also be used to make asynchronous requests by importing asyncio.
+
 ```python
 # Asynchronous Example
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 async def main():
 
     async with Mistral(
-        api_key=os.getenv("MISTRAL_API_KEY", ""),
+        api_key=os.getenv("MISTRAL_API_KEY"),
     ) as mistral:
 
         res = await mistral.embeddings.create_async(model="mistral-embed", inputs=[

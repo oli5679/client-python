@@ -1,11 +1,24 @@
 # TranscriptionStreamEventTypes
 
+## Example Usage
+
+```python
+from mistralai.client.models import TranscriptionStreamEventTypes
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
+value: TranscriptionStreamEventTypes = "transcription.language"
+```
+
 
 ## Values
 
-| Name                       | Value                      |
-| -------------------------- | -------------------------- |
-| `TRANSCRIPTION_LANGUAGE`   | transcription.language     |
-| `TRANSCRIPTION_SEGMENT`    | transcription.segment      |
-| `TRANSCRIPTION_TEXT_DELTA` | transcription.text.delta   |
-| `TRANSCRIPTION_DONE`       | transcription.done         |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"transcription.language"`
+- `"transcription.segment"`
+- `"transcription.text.delta"`
+- `"transcription.done"`
+- `"turn.start"`
+- `"turn.eager_end"`
+- `"turn.resume"`
+- `"turn.end"`

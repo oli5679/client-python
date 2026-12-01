@@ -1,50 +1,46 @@
 import asyncio
 import inspect
 import typing
-from contextlib import AsyncExitStack
-from functools import wraps
 from collections.abc import Callable
-
+from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
-from typing import Union, Optional
+from functools import wraps
+from logging import getLogger
 
 import pydantic
 
-from mistralai.extra import (
-    response_format_from_pydantic_model,
-)
+from mistralai.extra import response_format_from_pydantic_model
 from mistralai.extra.exceptions import RunException
 from mistralai.extra.mcp.base import MCPClientProtocol
 from mistralai.extra.run.result import RunResult
-from mistralai.types.basemodel import OptionalNullable, BaseModel, UNSET
-from mistralai.models import (
-    ResponseFormat,
-    FunctionCallEntry,
-    Tools,
-    ToolsTypedDict,
+from mistralai.extra.run.tools import (
+    RunCoroutine,
+    RunFunction,
+    RunMCPTool,
+    RunTool,
+    create_function_result,
+    create_tool_call,
+)
+from mistralai.client.models import (
     CompletionArgs,
     CompletionArgsTypedDict,
-    FunctionResultEntry,
     ConversationInputs,
     ConversationInputsTypedDict,
+    ConversationRequestTool,
+    ConversationRequestToolTypedDict,
+    FunctionCallEntry,
+    FunctionResultEntry,
     FunctionTool,
-    MessageInputEntry,
     InputEntries,
+    MessageInputEntry,
+    ResponseFormat,
+    UnknownAgentTool,
+    UpdateAgentRequestTool,
 )
-
-from logging import getLogger
-
-from mistralai.extra.run.tools import (
-    create_function_result,
-    RunFunction,
-    create_tool_call,
-    RunTool,
-    RunMCPTool,
-    RunCoroutine,
-)
+from mistralai.client.types.basemodel import BaseModel, OptionalNullable, UNSET
 
 if typing.TYPE_CHECKING:
-    from mistralai import Beta, OptionalNullable
+    from mistralai.client import Beta, OptionalNullable
 
 logger = getLogger(__name__)
 
@@ -56,8 +52,10 @@ class AgentRequestKwargs(typing.TypedDict):
 class ModelRequestKwargs(typing.TypedDict):
     model: str
     instructions: OptionalNullable[str]
-    tools: OptionalNullable[Union[list[Tools], list[ToolsTypedDict]]]
-    completion_args: OptionalNullable[Union[CompletionArgs, CompletionArgsTypedDict]]
+    tools: OptionalNullable[
+        list[ConversationRequestTool] | list[ConversationRequestToolTypedDict]
+    ]
+    completion_args: OptionalNullable[CompletionArgs | CompletionArgsTypedDict]
 
 
 @dataclass
@@ -72,7 +70,7 @@ class RunContext:
           passed if the user wants to continue an existing conversation.
         model (Options[str]): The model name to be used for the conversation. Can't be used along with 'agent_id'.
         agent_id (Options[str]): The agent id to be used for the conversation. Can't be used along with 'model'.
-        output_format (Optional[type[BaseModel]]): The output format expected from the conversation. It represents
+        output_format (type[BaseModel] | None): The output format expected from the conversation. It represents
           the `response_format` which is part of the `CompletionArgs`.
         request_count (int): The number of requests made in the current `RunContext`.
         continue_on_fn_error (bool): Flag to determine if the conversation should continue when function execution
@@ -82,11 +80,14 @@ class RunContext:
     _exit_stack: AsyncExitStack = field(init=False)
     _callable_tools: dict[str, RunTool] = field(init=False, default_factory=dict)
     _mcp_clients: list[MCPClientProtocol] = field(init=False, default_factory=list)
+    _tool_configurations: dict[str, dict[str, bool]] = field(
+        init=False, default_factory=dict
+    )
 
-    conversation_id: Optional[str] = field(default=None)
-    model: Optional[str] = field(default=None)
-    agent_id: Optional[str] = field(default=None)
-    output_format: Optional[type[BaseModel]] = field(default=None)
+    conversation_id: str | None = field(default=None)
+    model: str | None = field(default=None)
+    agent_id: str | None = field(default=None)
+    output_format: type[BaseModel] | None = field(default=None)
     request_count: int = field(default=0)
     continue_on_fn_error: bool = field(default=False)
 
@@ -103,7 +104,14 @@ class RunContext:
         for mcp_client in self._mcp_clients:
             await mcp_client.aclose()
 
-    def register_func(self, func: Callable):
+    def requires_confirmation(self, tool_name: str) -> bool:
+        """Check if tool requires confirmation. Default: False."""
+        config = self._tool_configurations.get(tool_name)
+        if config is None:
+            return False
+        return config.get("requires_confirmation", False)
+
+    def register_func(self, func: Callable, requires_confirmation: bool = False):
         """Add a function to the context."""
         if not inspect.isfunction(func):
             raise RunException(
@@ -123,6 +131,10 @@ class RunContext:
                 tool=create_tool_call(func),
             )
 
+        self._tool_configurations[func.__name__] = {
+            "requires_confirmation": requires_confirmation,
+        }
+
         @wraps(func)
         def wrapper(*args, **kwargs):
             logger.info(f"Executing {func.__name__}")
@@ -130,24 +142,63 @@ class RunContext:
 
         return wrapper
 
-    async def register_mcp_clients(self, mcp_clients: list[MCPClientProtocol]) -> None:
+    async def register_mcp_clients(
+        self,
+        mcp_clients: list[MCPClientProtocol],
+        tool_configurations: list[dict[str, list[str]] | None] | None = None,
+    ) -> None:
         """Registering multiple MCP clients at the same time in the same asyncio.Task."""
-        for mcp_client in mcp_clients:
-            await self.register_mcp_client(mcp_client)
+        for i, mcp_client in enumerate(mcp_clients):
+            tool_configuration = tool_configurations[i] if tool_configurations else None
+            await self.register_mcp_client(
+                mcp_client, tool_configuration=tool_configuration
+            )
 
-    async def register_mcp_client(self, mcp_client: MCPClientProtocol) -> None:
+    async def register_mcp_client(
+        self,
+        mcp_client: MCPClientProtocol,
+        tool_configuration: dict[str, list[str]] | None = None,
+    ) -> None:
         """Add a MCP client to the context."""
         await mcp_client.initialize(exit_stack=self._exit_stack)
         tools = await mcp_client.get_tools()
+
+        include = (
+            set(tool_configuration.get("include", [])) if tool_configuration else set()
+        )
+        exclude = (
+            set(tool_configuration.get("exclude", [])) if tool_configuration else set()
+        )
+        requires_confirmation_list = (
+            set(tool_configuration.get("requires_confirmation", []))
+            if tool_configuration
+            else set()
+        )
+
         for tool in tools:
+            tool_name = tool.function.name
+
+            if include:
+                if tool_name not in include:
+                    continue
+            elif exclude:
+                if tool_name in exclude:
+                    continue
+
             logger.info(
-                f"Adding tool {tool.function.name} from {mcp_client._name or 'mcp client'}"
+                f"Adding tool {tool_name} from {mcp_client._name or 'mcp client'}"
             )
-            self._callable_tools[tool.function.name] = RunMCPTool(
-                name=tool.function.name,
+            self._callable_tools[tool_name] = RunMCPTool(
+                name=tool_name,
                 tool=tool,
                 mcp_client=mcp_client,
             )
+
+            if tool_configuration is not None:
+                self._tool_configurations[tool_name] = {
+                    "requires_confirmation": tool_name in requires_confirmation_list,
+                }
+
         self._mcp_clients.append(mcp_client)
 
     async def execute_function_calls(
@@ -192,10 +243,12 @@ class RunContext:
             )
         agent = await beta_client.agents.get_async(agent_id=self.agent_id)
         agent_tools = agent.tools or []
-        updated_tools = []
-        for i in range(len(agent_tools)):
-            tool = agent_tools[i]
-            if tool.type != "function":
+        updated_tools: list[UpdateAgentRequestTool] = []
+        for tool in agent_tools:
+            if isinstance(tool, UnknownAgentTool):
+                # Skip unknown tools - can't include them in update request
+                continue
+            if not isinstance(tool, FunctionTool):
                 updated_tools.append(tool)
             elif tool.function.name in self._callable_tools:
                 # function already exists in the agent, don't add it again
@@ -215,9 +268,11 @@ class RunContext:
 
     async def prepare_model_request(
         self,
-        tools: OptionalNullable[Union[list[Tools], list[ToolsTypedDict]]] = UNSET,
+        tools: OptionalNullable[
+            list[ConversationRequestTool] | list[ConversationRequestToolTypedDict]
+        ] = UNSET,
         completion_args: OptionalNullable[
-            Union[CompletionArgs, CompletionArgsTypedDict]
+            CompletionArgs | CompletionArgsTypedDict
         ] = UNSET,
         instructions: OptionalNullable[str] = None,
     ) -> ModelRequestKwargs:
@@ -233,7 +288,7 @@ class RunContext:
         request_tools = []
         if isinstance(tools, list):
             for tool in tools:
-                request_tools.append(typing.cast(Tools, tool))
+                request_tools.append(typing.cast(ConversationRequestTool, tool))
         for tool in self.get_tools():
             request_tools.append(tool)
         return ModelRequestKwargs(
@@ -247,37 +302,37 @@ class RunContext:
     def response_format(self) -> ResponseFormat:
         if not self.output_format:
             raise RunException("No response format exist for the current RunContext.")
-        return response_format_from_pydantic_model(self.output_format)
+        return ResponseFormat.model_validate(
+            response_format_from_pydantic_model(self.output_format)
+        )
 
 
 async def _validate_run(
     *,
     beta_client: "Beta",
     run_ctx: RunContext,
-    inputs: Union[ConversationInputs, ConversationInputsTypedDict],
+    inputs: ConversationInputs | ConversationInputsTypedDict,
     instructions: OptionalNullable[str] = UNSET,
-    tools: OptionalNullable[Union[list[Tools], list[ToolsTypedDict]]] = UNSET,
-    completion_args: OptionalNullable[
-        Union[CompletionArgs, CompletionArgsTypedDict]
+    tools: OptionalNullable[
+        list[ConversationRequestTool] | list[ConversationRequestToolTypedDict]
     ] = UNSET,
-) -> tuple[
-    Union[AgentRequestKwargs, ModelRequestKwargs], RunResult, list[InputEntries]
-]:
+    completion_args: OptionalNullable[CompletionArgs | CompletionArgsTypedDict] = UNSET,
+) -> tuple[AgentRequestKwargs | ModelRequestKwargs, RunResult, list[InputEntries]]:
     input_entries: list[InputEntries] = []
     if isinstance(inputs, str):
         input_entries.append(MessageInputEntry(role="user", content=inputs))
     else:
+        input_adapter: pydantic.TypeAdapter[InputEntries] = pydantic.TypeAdapter(
+            InputEntries
+        )
         for input in inputs:
-            if isinstance(input, dict):
-                input_entries.append(
-                    pydantic.TypeAdapter(InputEntries).validate_python(input)
-                )
+            input_entries.append(input_adapter.validate_python(input))
     run_result = RunResult(
         input_entries=input_entries,
         output_model=run_ctx.output_format,
         conversation_id=run_ctx.conversation_id,
     )
-    req: Union[AgentRequestKwargs, ModelRequestKwargs]
+    req: AgentRequestKwargs | ModelRequestKwargs
     if run_ctx.agent_id:
         if tools or completion_args:
             raise RunException("Can't set tools or completion_args when using an agent")

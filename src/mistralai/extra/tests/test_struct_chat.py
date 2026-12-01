@@ -5,13 +5,15 @@ from ..struct_chat import (
     ParsedChatCompletionChoice,
     ParsedAssistantMessage,
 )
-from ...models import (
+from mistralai.client.models import (
     ChatCompletionResponse,
     UsageInfo,
     ChatCompletionChoice,
     AssistantMessage,
+    ThinkChunk,
+    TextChunk,
 )
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 
 class Explanation(BaseModel):
@@ -97,6 +99,96 @@ class TestConvertToParsedChatCompletionResponse(unittest.TestCase):
             mock_cc_response, MathDemonstration
         )
         self.assertEqual(output, expected_response)
+
+    def test_convert_to_parsed_chat_completion_response_with_reasoning_chunks(self):
+        reasoning_response = ChatCompletionResponse(
+            id="chunked-response",
+            object="chat.completion",
+            model="mistral-medium-3-5",
+            usage=UsageInfo(prompt_tokens=10, completion_tokens=20, total_tokens=30),
+            created=1737727558,
+            choices=[
+                ChatCompletionChoice(
+                    index=0,
+                    message=AssistantMessage(
+                        content=[
+                            ThinkChunk(
+                                thinking=[
+                                    TextChunk(text="Compute 8x + 7 = -23 step by step.")
+                                ]
+                            ),
+                            TextChunk(
+                                text='{"steps": [], "final_answer": "x = -4"}'
+                            ),
+                        ],
+                        role="assistant",
+                    ),
+                    finish_reason="stop",
+                )
+            ],
+        )
+        output = convert_to_parsed_chat_completion_response(
+            reasoning_response, MathDemonstration
+        )
+        assert output.choices is not None
+        assert output.choices[0].message is not None
+        self.assertEqual(output.choices[0].message.parsed, MathDemonstration(steps=[], final_answer="x = -4"))
+
+    def test_convert_to_parsed_chat_completion_response_with_only_reasoning_chunks(self):
+        reasoning_only_response = ChatCompletionResponse(
+            id="reasoning-only-response",
+            object="chat.completion",
+            model="mistral-medium-3-5",
+            usage=UsageInfo(prompt_tokens=10, completion_tokens=20, total_tokens=30),
+            created=1737727558,
+            choices=[
+                ChatCompletionChoice(
+                    index=0,
+                    message=AssistantMessage(
+                        content=[
+                            ThinkChunk(
+                                thinking=[
+                                    TextChunk(text="Still reasoning about the answer.")
+                                ]
+                            ),
+                        ],
+                        role="assistant",
+                    ),
+                    finish_reason="stop",
+                )
+            ],
+        )
+        output = convert_to_parsed_chat_completion_response(
+            reasoning_only_response, MathDemonstration
+        )
+        assert output.choices is not None
+        assert output.choices[0].message is not None
+        self.assertIsNone(output.choices[0].message.parsed)
+
+    def test_convert_to_parsed_chat_completion_response_with_non_object_json(self):
+        for content, json_type in [
+            ("[1, 2, 3]", "array"),
+            ("42", "number"),
+            ('"x = -4"', "string"),
+            ("true", "boolean"),
+            ("null", "null"),
+        ]:
+            with self.subTest(content=content):
+                response = mock_cc_response.model_copy(deep=True)
+                assert response.choices is not None
+                assert response.choices[0].message is not None
+                response.choices[0].message.content = content
+                with self.assertRaises(ValidationError) as ctx:
+                    convert_to_parsed_chat_completion_response(
+                        response, MathDemonstration
+                    )
+                errors = ctx.exception.errors()
+                self.assertEqual(len(errors), 1)
+                self.assertEqual(errors[0]["type"], "json_not_object")
+                self.assertEqual(
+                    errors[0]["msg"],
+                    f"Expected a JSON object to parse into MathDemonstration, got a JSON {json_type}",
+                )
 
 
 if __name__ == "__main__":

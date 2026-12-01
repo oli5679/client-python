@@ -1,0 +1,960 @@
+lockVersion: 2.0.0
+id: ec60f2d8-7869-45c1-918e-773d41a8cf74
+management:
+  docChecksum: d19cafa6c35eb5358541febe0d4fabd1
+  docVersion: 1.0.0
+  speakeasyVersion: 1.796.4
+  generationVersion: 2.935.1
+  releaseVersion: 2.2.0
+  configChecksum: c678419489f6e54f0b848d7fa17c2e97
+  repoURL: https://github.com/mistralai/client-python.git
+  repoSubDirectory: packages/gcp
+  installationURL: https://github.com/mistralai/client-python.git#subdirectory=packages/gcp
+  published: true
+persistentEdits:
+  generation_id: b29ae693-5cd9-4106-ac83-b0ffb28f6738
+  pristine_commit_hash: c7e142219c3ffe8040037731dedc672e539f07f2
+  pristine_tree_hash: 32e1657d7fce28e10d53238d6e0e659e57eb9192
+features:
+  python:
+    additionalDependencies: 1.1.0
+    additionalProperties: 1.0.2
+    configurableModuleName: 0.2.0
+    constsAndDefaults: 1.0.7
+    core: 6.1.2
+    defaultEnabledRetries: 0.2.0
+    enumUnions: 0.1.1
+    envVarSecurityUsage: 0.3.3
+    examples: 3.0.4
+    flatRequests: 1.0.1
+    globalSecurity: 3.0.7
+    globalSecurityCallbacks: 1.0.0
+    globalSecurityFlattening: 1.0.0
+    globalServerURLs: 3.2.1
+    includes: 3.0.0
+    methodArguments: 1.1.1
+    nameOverrides: 3.0.3
+    nullables: 1.0.2
+    openEnums: 1.0.4
+    operationTimeout: 0.3.1
+    responseFormat: 1.1.0
+    retries: 3.1.2
+    sdkHooks: 1.3.0
+    serverEvents: 1.1.1
+    serverEventsSentinels: 0.1.0
+    serverIDs: 3.0.0
+    unions: 3.1.9
+trackedFiles:
+  .vscode/settings.json:
+    id: 89aa447020cd
+    last_write_checksum: sha1:f84632c81029fcdda8c3b0c768d02b836fc80526
+    pristine_git_object: 8d79f0abb72526f1fb34a4c03e5bba612c6ba2ae
+  docs/errors/httpvalidationerror.md:
+    id: 7fe2e5327e07
+    last_write_checksum: sha1:277a46811144643262651853dc6176d21b33573e
+    pristine_git_object: 712a148c3e2305dca4c702851865f9f8c8e674cc
+  docs/models/apikeyauth.md:
+    id: 529789e1b079
+    last_write_checksum: sha1:edb801076d411a5d6c1f7a3f4fdb4c3612b12ab1
+    pristine_git_object: 1fbff10e21eb51df061790f0215cb4916318ebc1
+  docs/models/arguments.md:
+    id: 7ea5e33709a7
+    last_write_checksum: sha1:09eea126210d7fd0353e60a76bf1dbed173f13ec
+    pristine_git_object: 2e54e27e0ca97bee87918b2ae38cc6c335669a79
+  docs/models/assistantmessage.md:
+    id: 7e0218023943
+    last_write_checksum: sha1:47d5cd1a1bef9e398c12c207f5b3d8486d94f359
+    pristine_git_object: 9ef638379aee1198742743800e778409c47a9b9d
+  docs/models/assistantmessagecontent.md:
+    id: 9f1795bbe642
+    last_write_checksum: sha1:1ce4066623a8d62d969e5ed3a088d73a9ba26643
+    pristine_git_object: 047b7cf95f4db203bf2c501680b73ca0562a122d
+  docs/models/authorization.md:
+    id: dec4d9809e25
+    last_write_checksum: sha1:6bf766a7b49ca2b706bb4eb88ba2d56406e06e1e
+    pristine_git_object: 11ea5c6a700e7b92f5cbd29e88e41b834f8b8ef4
+  docs/models/builtinconnectors.md:
+    id: 9d14e972f08a
+    last_write_checksum: sha1:3017a390380e6441b22ca0b9e283e0de140a9ebf
+    pristine_git_object: c6b0c3bca4962a3137695e191747db7c49bbc3ce
+  docs/models/chatcompletionchoice.md:
+    id: 0d15c59ab501
+    last_write_checksum: sha1:ad872d121000209fca2c236dada4ff942c638bb4
+    pristine_git_object: ad33d4d2fa90b8234671ed980aedf4848d6fea4f
+  docs/models/chatcompletionchoicefinishreason.md:
+    id: 225764da91d3
+    last_write_checksum: sha1:9a0715ecc16437ce4411743e852d8438a313cd41
+    pristine_git_object: 53290d8eab975e171c02064fc34097f598633e17
+  docs/models/chatcompletionrequest.md:
+    id: adffe90369d0
+    last_write_checksum: sha1:942c5a94a41ee6d545e7a2b124103d74e07871d7
+    pristine_git_object: dcb209e4a4e877011fec1cb42fb4197faf8d0b80
+  docs/models/chatcompletionrequestmessage.md:
+    id: 3f5e170d418c
+    last_write_checksum: sha1:7921c5a508a9f88adc01caab34e26182b8035607
+    pristine_git_object: 91e9e062d0ef0cb69235c4ae4516548733ce28a9
+  docs/models/chatcompletionrequeststop.md:
+    id: fcaf5bbea451
+    last_write_checksum: sha1:71a25f84f0d88c7acf72e801ced6159546201851
+    pristine_git_object: 749296d420c0671d2a1d6d22483b51f577a86485
+  docs/models/chatcompletionrequesttool.md:
+    id: 01554a1b158a
+    last_write_checksum: sha1:d682d551e7a2398cfaf907335b9f084f20c1f2cb
+    pristine_git_object: 52d4935542f9adac9ba43e868a31f09b20226022
+  docs/models/chatcompletionrequesttoolchoice.md:
+    id: b97041b2f15b
+    last_write_checksum: sha1:7ad7eb133f70e07d0d6a9def36aadd08b35cf861
+    pristine_git_object: dc82a8ef91e7bfd44f1d2d9d9a4ef61b6e76cc34
+  docs/models/chatcompletionresponse.md:
+    id: 7c53b24681b9
+    last_write_checksum: sha1:a56581c0846638cfe6df26d3045fb4f874ccd931
+    pristine_git_object: a0465ffbfc5558628953e03fbc53b80bbdc8649b
+  docs/models/chatcompletionresponsechoicelogprobs.md:
+    id: dc3e83fa645a
+    last_write_checksum: sha1:a78d8b0881106c4c83f44ea854c65707ac10267d
+    pristine_git_object: 5059edbd28cfdd50b1bceffaa7de93fc61078c4f
+  docs/models/chatcompletionresponsetokenlogprobs.md:
+    id: df8c5d05277e
+    last_write_checksum: sha1:913b3c8e252ec3210c9acd3873ee386582b3731f
+    pristine_git_object: 4efd44dcafc6375c4d0d25c1c8462adfb3e41065
+  docs/models/chatcompletionresponsetokenlogprobstopk.md:
+    id: 53553dd720d7
+    last_write_checksum: sha1:e4e5a380aae119bb40203369371873caa3ab42b3
+    pristine_git_object: 7c7b26cd6c469a82bc16aa4b7a794cf3e506efc7
+  docs/models/chatcompletionstreamrequest.md:
+    id: cf8f29558a68
+    last_write_checksum: sha1:670e13ce4328a82aebfb61cc946b9274e600fa07
+    pristine_git_object: c7b78652947a05b395a6686ac8188e5f1ad63514
+  docs/models/chatcompletionstreamrequestmessage.md:
+    id: 053a98476cd2
+    last_write_checksum: sha1:8270692463fab1243d9de4bbef7162daa64e52c5
+    pristine_git_object: 2e4e93acca8983a3ea27b391d4606518946e13fe
+  docs/models/chatcompletionstreamrequeststop.md:
+    id: d0e89a4dca78
+    last_write_checksum: sha1:a889e9580fa94bda7c848682d6ba501b7f5c0f41
+    pristine_git_object: a48460a92ac47fec1de2188ba46b238229736d32
+  docs/models/chatcompletionstreamrequesttool.md:
+    id: cbfb16fb3b03
+    last_write_checksum: sha1:dc03dcf2779444a15d820fe73b06e2c3df025a91
+    pristine_git_object: 446b7712a2ae9deb8a628206a126064e7aba646e
+  docs/models/chatcompletionstreamrequesttoolchoice.md:
+    id: 210d5e5b1413
+    last_write_checksum: sha1:0543164caf3f4fb2bef3061dbd1a5e6b34b17ae9
+    pristine_git_object: 43f3ca3809bf1a2a040e2ad7c19a2b22db0b73f8
+  docs/models/completionchunk.md:
+    id: 60cb30423c60
+    last_write_checksum: sha1:61b976fe2e71236cf7941ee1635decc31bd304b2
+    pristine_git_object: 7f8ab5e631e2c6d1d9830325e591a7e434b83a35
+  docs/models/completionevent.md:
+    id: e57cd17cb9dc
+    last_write_checksum: sha1:4f59c67af0b11c77b80d2b9c7aca36484d2be219
+    pristine_git_object: 7a66e8fee2bb0f1c58166177653893bb05b98f1d
+  docs/models/completionresponsestreamchoice.md:
+    id: d56824d615a6
+    last_write_checksum: sha1:c4c83ae4fdec894a744f55ec080b27552f2e815b
+    pristine_git_object: a7f65dd9648512ed69c55fbc9bc80948d9e67121
+  docs/models/completionresponsestreamchoicefinishreason.md:
+    id: 5f1fbfc90b8e
+    last_write_checksum: sha1:0d6278fdfec974d1e8782c5bfca0fad5300a2125
+    pristine_git_object: 7b37dc06c1d30d19ae969fde2170d0cc3ad052ef
+  docs/models/contentchunk.md:
+    id: d2d3a32080cd
+    last_write_checksum: sha1:5839a26cdc412b78caad7fb59df97bdcea57be6d
+    pristine_git_object: 22023e8b19692df969693b7a14f8cf6e0143859f
+  docs/models/context.md:
+    id: e8f2f9e54b8e
+    last_write_checksum: sha1:4c14b386f9f89d98f4dd9487ab030f10478c0e63
+    pristine_git_object: 107f1bd428b1f39b36f75e5a10532bc462967ce5
+  docs/models/customconnector.md:
+    id: 7bcc77607afa
+    last_write_checksum: sha1:ce9e8ffac3f83e08269fbed5d2dffbfeb9f8649a
+    pristine_git_object: 0a0b69217abb0fbcbe30fad32c239aea070d3740
+  docs/models/deltamessage.md:
+    id: 6c5ed6b60968
+    last_write_checksum: sha1:c49575abe1bb581db1ae497b7a3b1ff2820abfbc
+    pristine_git_object: c2395e1bb06f983a2f56ab5900f126ed99ae9c11
+  docs/models/deltamessagecontent.md:
+    id: 7307bedc8733
+    last_write_checksum: sha1:a1211b8cb576ad1358e68983680ee326c3920a5e
+    pristine_git_object: 8142772d7ea33ad8a75cf9cf822564ba3f630de2
+  docs/models/documentlibrarytool.md:
+    id: 68083b0ef8f3
+    last_write_checksum: sha1:76b9f47c399915a338abe929cb10c1b37282eadf
+    pristine_git_object: 95c3fa52ee3ff29e72bc0240a98c0afaa0cd5f62
+  docs/models/fimcompletionrequest.md:
+    id: b44677ecc293
+    last_write_checksum: sha1:87a83a59fb3772ca6c7e60bcef27ca15f349ce46
+    pristine_git_object: c0c52b6634c0a12b7e52686875805164d99b4c64
+  docs/models/fimcompletionrequeststop.md:
+    id: ea5475297a83
+    last_write_checksum: sha1:a6cdb4bda01ac58016a71f35da48a5d10df11623
+    pristine_git_object: a0dbb00a82a03acc8b62b81d7597722a6ca46118
+  docs/models/fimcompletionresponse.md:
+    id: 050d62ba2fac
+    last_write_checksum: sha1:a6101a69e83b7a5bcf96ec77ba1cab8748f734f4
+    pristine_git_object: cd62d0349503fd8b13582d0ba47ab9cff40f6b28
+  docs/models/fimcompletionstreamrequest.md:
+    id: c881d7e27637
+    last_write_checksum: sha1:3574398ad561e06a8c2c95ffcb1456fe62cf7320
+    pristine_git_object: c02b622c7e4113d7ca99ede3d735f17dc2ab26e7
+  docs/models/fimcompletionstreamrequeststop.md:
+    id: c97a11b764e9
+    last_write_checksum: sha1:958d5087050fdeb128745884ebcf565b4fdc3886
+    pristine_git_object: 5a9e2ff020d4939f7fd42c0673ea7bdd16cca99d
+  docs/models/function.md:
+    id: 416a80fba031
+    last_write_checksum: sha1:a9485076d430a7753558461ce87bf42d09e34511
+    pristine_git_object: b2bdb3fe82520ea79d0cf1a10ee41c844f90b859
+  docs/models/functioncall.md:
+    id: a78cd1d7f605
+    last_write_checksum: sha1:65bf78744b8531cdefb6a288f1af5cbf9d9e2395
+    pristine_git_object: 7ccd90dca4868db9b6e178712f95d375210013c8
+  docs/models/functionname.md:
+    id: 4b3bd62c0f26
+    last_write_checksum: sha1:754fe32bdffe53c1057b302702f5516f4e551cfb
+    pristine_git_object: 87d7b4852de629015166605b273deb9341202dc0
+  docs/models/guardrailconfig.md:
+    id: f60bf2eefb45
+    last_write_checksum: sha1:e8dd384d2fd18d731753ba8d45a2975379c97052
+    pristine_git_object: 1276462cc43fbd940f12282b1dca05e6fc7a16f9
+  docs/models/imagedetail.md:
+    id: f8217529b496
+    last_write_checksum: sha1:165fedf9506a2cef070fd6d910beef431dd2f32d
+    pristine_git_object: 15cc63e77da0ae4fa6926b8045f58678dff91265
+  docs/models/imagegenerationtool.md:
+    id: d5deb6b06d28
+    last_write_checksum: sha1:a1813ef99e4a0990fd073bb2311c475e88072029
+    pristine_git_object: b476b6f2733a49767d7f7a4ad091fc321ab514f4
+  docs/models/imageurl.md:
+    id: e75dd23cec1d
+    last_write_checksum: sha1:a5cf621ce58a9cc7c96afa7de53367eac7b4cb0b
+    pristine_git_object: 6358e0acb2dea4816203413842243704ca955783
+  docs/models/imageurlchunk.md:
+    id: 4407097bfff3
+    last_write_checksum: sha1:705bdd81424cc35eeba9f280dda5124d8091d1af
+    pristine_git_object: 73e1ed5a07333e86310575a80a7baa61dadd61bf
+  docs/models/imageurlunion.md:
+    id: 9d3c691a9db0
+    last_write_checksum: sha1:4e32bcd7d44746d2ddbfafbef96152bb2bdb2a15
+    pristine_git_object: db97130f26199dcb354ecb7469d09530b035daa2
+  docs/models/jsonschema.md:
+    id: a6b15ed6fac8
+    last_write_checksum: sha1:523465666ad3c292252b3fe60f345c7ffb29053f
+    pristine_git_object: 7ff7c070353c58290416aff5b01d1dfc43905269
+  docs/models/loc.md:
+    id: b071d5a509cc
+    last_write_checksum: sha1:09a04749333ab50ae806c3ac6adcaa90d54df0f1
+    pristine_git_object: d6094ac2c6e0326c039dad2f6b89158694ef6aa7
+  docs/models/mistralpromptmode.md:
+    id: d17d5db4d3b6
+    last_write_checksum: sha1:d6b2f03f1d6999a77991735ef1f86ff6cf3f7bd0
+    pristine_git_object: 921f81a4379b6a20fab6e97a942023f27ff2eff1
+  docs/models/moderationllmaction.md:
+    id: 26373b4ad9cd
+    last_write_checksum: sha1:8687fc217e476dab04380a72720a546d1ba94c67
+    pristine_git_object: e0077a32956f08393fc440364384f580317625cc
+  docs/models/moderationllmv1categorythresholds.md:
+    id: b474ca28a6e7
+    last_write_checksum: sha1:9080b6f5a7a6a00ed04c1cb32a43cb997cbeb5d5
+    pristine_git_object: 90ae213feda5e63ad71fbd7bb0bfb07ee7b1e2c1
+  docs/models/moderationllmv1config.md:
+    id: e39a45c3e458
+    last_write_checksum: sha1:63b7677d0b488d44312417d9335abd595f9b6fa9
+    pristine_git_object: bdb5812b87a69af904eb9cdc0fffff6e73d96cd3
+  docs/models/moderationllmv2categorythresholds.md:
+    id: 401d3285071c
+    last_write_checksum: sha1:6fbfadaba4db8bed9fc7d38ad77cd47a089dd5f0
+    pristine_git_object: e95b81b0315cf77724d027dbf8ff0f524ad1d068
+  docs/models/moderationllmv2config.md:
+    id: 64c1e213e7cc
+    last_write_checksum: sha1:851923395e5a4097b82d184e070a85bf648a9e8c
+    pristine_git_object: e928506c8d210b865e8aee9739a35433ca136872
+  docs/models/oauth2tokenauth.md:
+    id: f23959dcc4b0
+    last_write_checksum: sha1:ca434f8479c3f5e868db1269e86efa5e0d9070e2
+    pristine_git_object: 89f80436474e3c2293bb4fcafce11e626e2cdf79
+  docs/models/prediction.md:
+    id: 3c70b2262201
+    last_write_checksum: sha1:ca8a77219e6113f2358a5363e935288d90df0725
+    pristine_git_object: fae3c1ca4ba2c2ddb3b7de401ecdc8d56dcc7740
+  docs/models/reasoningeffort.md:
+    id: c8fd630d3f07
+    last_write_checksum: sha1:dbf7a2c150958348eb3a2227f5ee3475731cb4e8
+    pristine_git_object: 029002d1975e5b185b066efc3570d1b3a1734697
+  docs/models/referencechunk.md:
+    id: 07895f9debfd
+    last_write_checksum: sha1:3d35227a4f7612301fd5f17a445c4c2b712f0bf1
+    pristine_git_object: 0186d3c358e27d01617c982f61db0910039a049a
+  docs/models/referenceid.md:
+    id: 22fa492a467e
+    last_write_checksum: sha1:80161796acbc185876a3656ee8cbdde4df7e23d0
+    pristine_git_object: 1d29397fd96b42b7dc33bd10184bef55de5ae066
+  docs/models/responseformat.md:
+    id: 50a1e4140614
+    last_write_checksum: sha1:e877b2e81470ef5eec5675dfb91a47e74d5d3add
+    pristine_git_object: 5cab22f2bf1c412699f6a7ed18ef801ecbc3ee4b
+  docs/models/responseformats.md:
+    id: cf1f250b82db
+    last_write_checksum: sha1:947c2b47f8a73e5c299585c1109bad626675112e
+    pristine_git_object: 5d9aeb3e9193e621df527095aedd26fbf5ec5096
+  docs/models/security.md:
+    id: 452e4d4eb67a
+    last_write_checksum: sha1:ce2871b49c1632d50e22d0b1ebe4999021d52313
+    pristine_git_object: c698674c513f5b20c04f629e50154e67977275f7
+  docs/models/systemmessage.md:
+    id: fdb7963e1cdf
+    last_write_checksum: sha1:c7603c5ce77ba2bcbda9eff65eeafdb1e9ecbec7
+    pristine_git_object: 10bda10f921fb5d66c1606ff18e654b4e78ab197
+  docs/models/systemmessagecontent.md:
+    id: 94a56febaeda
+    last_write_checksum: sha1:6cb10b4b860b4204df57a29c650c85c826395aeb
+    pristine_git_object: 0c87baf3c2fade64a2738a9a4b3ce19647e5dc9a
+  docs/models/systemmessagecontentchunks.md:
+    id: cea1c19e9d7a
+    last_write_checksum: sha1:986aec0f8098158515bbccd0c22e0b3d4151bb32
+    pristine_git_object: 40030c170746d9953d25b979ab7e6f522018e230
+  docs/models/textchunk.md:
+    id: 6cd12e0ef110
+    last_write_checksum: sha1:aa448d4937c0c1cd562621f0a9080aa0dc6e4bd1
+    pristine_git_object: b266619dcb57222ec343f373c43b2b5cef5b8b93
+  docs/models/thinkchunk.md:
+    id: bca24d7153f6
+    last_write_checksum: sha1:db29812dbc6f9be7a385322d25a5cd98bfb3ef1e
+    pristine_git_object: d825497ee09624b829965d2b5bea2ddc54a32608
+  docs/models/thinking.md:
+    id: 07234f8dd364
+    last_write_checksum: sha1:90c0b34284137712678b0671e9f4bfb319548cbf
+    pristine_git_object: d9e51d7dc93b24edd807b018393eab38143d46f4
+  docs/models/tool.md:
+    id: 8966139dbeed
+    last_write_checksum: sha1:2ab2016846da06ab38751176ba80fb6527c2818b
+    pristine_git_object: 85888d01cf439be601c8d1df4048c90161cf47df
+  docs/models/toolcall.md:
+    id: 80892ea1a051
+    last_write_checksum: sha1:621dc83981e13cbcbc21f2e16a34178c322c4566
+    pristine_git_object: 9d236e8b289977d2aa7bded0d633b224c5ec9e57
+  docs/models/toolchoice.md:
+    id: "097076343426"
+    last_write_checksum: sha1:65a2794a1102fdcba6fa5a3f497630fbaf98f94b
+    pristine_git_object: a457f96f6e295d590a5ef75f83a5a6c4fdd41c47
+  docs/models/toolchoiceenum.md:
+    id: 15410de51ffc
+    last_write_checksum: sha1:8b5e1a5e3df1e72baad48cd526299a31dc766e39
+    pristine_git_object: c97bf91224c7bbb1e5f35d6d9da737313bfd1296
+  docs/models/toolconfiguration.md:
+    id: 06bfa2c4e662
+    last_write_checksum: sha1:9b619977375f228c76f09d48d6e2833add6c07e2
+    pristine_git_object: 89286a172124ce3473bcb081de6e4db8c95afefa
+  docs/models/toolmessage.md:
+    id: 0553747c37a1
+    last_write_checksum: sha1:ac61e644ba7c6da607cb479eafd1db78d8e8012e
+    pristine_git_object: 7201481e61e269b238887deec30c03f7e16c53d7
+  docs/models/toolmessagecontent.md:
+    id: f0522d2d3c93
+    last_write_checksum: sha1:783769c0200baa1b6751327aa3e009fa83da72ee
+    pristine_git_object: 5c76091fbd2c8e0d768921fab19c7b761df73411
+  docs/models/toolreferencechunk.md:
+    id: 10414b39b7b3
+    last_write_checksum: sha1:ea3bdfc83177c6b7183ad51fddb2d15aee0f0729
+    pristine_git_object: 49ea4ca7b05e5fcaaf914f781e3a28483199d82d
+  docs/models/toolreferencechunktool.md:
+    id: c2210d74792a
+    last_write_checksum: sha1:368add3ac6df876bc85bb4968de840ac578ae623
+    pristine_git_object: 999f7c34885015a687c4213d067b144f1585c946
+  docs/models/usageinfo.md:
+    id: ec6fe65028a9
+    last_write_checksum: sha1:cf71fb9676d870eba7c4d10a69636e1db4054adc
+    pristine_git_object: f5204ac94a4d6191839031c66c5a9bc0124a1f35
+  docs/models/usermessage.md:
+    id: ed66d7a0f80b
+    last_write_checksum: sha1:f0ed7d9cb7264f1d9e4a9190772df3f15e25346c
+    pristine_git_object: e7a932ed71496fa7cc358388c650d25f166f27a4
+  docs/models/usermessagecontent.md:
+    id: 52c072c851e8
+    last_write_checksum: sha1:1de02bcf7082768ebe1bb912fdbebbec5a577b5a
+    pristine_git_object: 8350f9e8f8996c136093e38760990f62fd01f8cf
+  docs/models/utils/retryconfig.md:
+    id: 4343ac43161c
+    last_write_checksum: sha1:562c0f21e308ad10c27f85f75704c15592c6929d
+    pristine_git_object: 69dd549ec7f5f885101d08dd502e25748183aebf
+  docs/models/validationerror.md:
+    id: 304bdf06ef8b
+    last_write_checksum: sha1:1f297f34069668f6107f2c0389606efe413ff5a8
+    pristine_git_object: 5bcea5b5d12e72222720af2c014d64ec4bdfee4a
+  py.typed:
+    id: 258c3ed47ae4
+    last_write_checksum: sha1:8efc425ffe830805ffcc0f3055871bdcdc542c60
+    pristine_git_object: 3e38f1a929f7d6b1d6de74604aa87e3d8f010544
+  pylintrc:
+    id: 7ce8b9f946e6
+    last_write_checksum: sha1:8f871a5aac4b10bff724c9d91b8d7496eb1fbdde
+    pristine_git_object: 0391ac11bdc5526b697b69d047d568a611ce87d0
+  scripts/publish.sh:
+    id: fe273b08f514
+    last_write_checksum: sha1:b290b25b36dca3d5eb1a2e66a2e1bcf2e7326cf3
+    pristine_git_object: c35748f360329c2bc370e9b189f49b1a360b2c48
+  src/mistralai/gcp/client/__init__.py:
+    id: 4f63decd432e
+    last_write_checksum: sha1:da077c0bdfcef64a4a5aea91a17292f72fa2b088
+    pristine_git_object: 833c68cd526fe34aab2b7e7c45f974f7f4b9e120
+  src/mistralai/gcp/client/_hooks/__init__.py:
+    id: adcb191838d1
+    last_write_checksum: sha1:e3111289afd28ad557c21d9e2f918caabfb7037d
+    pristine_git_object: 2ee66cdd592fe41731c24ddd407c8ca31c50aec1
+  src/mistralai/gcp/client/_hooks/sdkhooks.py:
+    id: 7e23394c3f65
+    last_write_checksum: sha1:c2a1ad9f77eeac5614033bbc654a4bdbd2f58dde
+    pristine_git_object: 5a83b9b0bb441aebf7155a1007f34e7854f64cc5
+  src/mistralai/gcp/client/_hooks/types.py:
+    id: 4f37fd18bfd9
+    last_write_checksum: sha1:6113179a097e26fd3094690eb38108a91e297466
+    pristine_git_object: c4f38b3e36690a5a60bbc84619eddd9ebd538501
+  src/mistralai/gcp/client/_version.py:
+    id: f87319e32c7b
+    last_write_checksum: sha1:d106b679edeb8620492356d372de271758dfdc14
+    pristine_git_object: 21f1e68eb168e2798d54bc5a8b3e0ed5bfc55081
+  src/mistralai/gcp/client/basesdk.py:
+    id: 4d594572857b
+    last_write_checksum: sha1:8e86c827a9487ffc7d57578d29e2ffa0db57dc4c
+    pristine_git_object: ad8d4d52ec326df5455e7df6da72bd46c6eb10db
+  src/mistralai/gcp/client/chat.py:
+    id: 4c41f05f786e
+    last_write_checksum: sha1:2e97926770dd61ea2a302daa68c42a4ba8d0006b
+    pristine_git_object: fdcd73eee18323f74bb21470df7abd50cb51df73
+  src/mistralai/gcp/client/errors/__init__.py:
+    id: c51c8ed21629
+    last_write_checksum: sha1:29f08ad600a712ff572843a250839ef92efac19b
+    pristine_git_object: 00c8ee0031486b5416bb6745397c463e1a5dbba6
+  src/mistralai/gcp/client/errors/httpvalidationerror.py:
+    id: b0e25f1c36bd
+    last_write_checksum: sha1:036f17a317bb140571790d108052ce2f26571d65
+    pristine_git_object: 112a0a98c2f7c8a190fde03b61a02229a0d5d7fb
+  src/mistralai/gcp/client/errors/mistralgcperror.py:
+    id: 9a9cad8f5d36
+    last_write_checksum: sha1:62d07c6bef9e0370eed2948fbfdee1664ccef7c8
+    pristine_git_object: f50852a4521440b46d27aaedf83a220de5dbb51a
+  src/mistralai/gcp/client/errors/no_response_error.py:
+    id: 2d3e5fe56122
+    last_write_checksum: sha1:7f326424a7d5ae1bcd5c89a0d6b3dbda9138942f
+    pristine_git_object: 1deab64bc43e1e65bf3c412d326a4032ce342366
+  src/mistralai/gcp/client/errors/responsevalidationerror.py:
+    id: 98f7bac284be
+    last_write_checksum: sha1:175e0304bc97da27c0c75951362fcbf9d2b87eb9
+    pristine_git_object: c5d3758e42da2c052e16dc2127e4f863479efbe6
+  src/mistralai/gcp/client/errors/sdkerror.py:
+    id: c53aee73c8e1
+    last_write_checksum: sha1:c7fed824911062053dbd85e17e68af1745a92ca2
+    pristine_git_object: b850a68339957bef9f3ecd3233de062be67d79fa
+  src/mistralai/gcp/client/fim.py:
+    id: 13d2d208e0ef
+    last_write_checksum: sha1:d12b32e42f75e5e3c56833ebe7f65ab467a995c4
+    pristine_git_object: 74277c331df850401d1cf40732d0566536c99d2c
+  src/mistralai/gcp/client/httpclient.py:
+    id: a53dd7be6a4c
+    last_write_checksum: sha1:82dd0803e52747313b216da8900313279ecde8b0
+    pristine_git_object: 2b2e342b3ec61d354edd6e48b45c02da132b30b1
+  src/mistralai/gcp/client/models/__init__.py:
+    id: d9e976d01972
+    last_write_checksum: sha1:26c12127056b46de46eff762a86cce658aa0843f
+    pristine_git_object: 96f598e0874164b64b2e19d9acf2ca87a07ab978
+  src/mistralai/gcp/client/models/apikeyauth.py:
+    id: 6b9f6832e632
+    last_write_checksum: sha1:6ec18425d5aa90f6c131763d39a8bf4d74944b7d
+    pristine_git_object: 99d2ad79e388b0b77baafd431c890e3b9cd1032e
+  src/mistralai/gcp/client/models/assistantmessage.py:
+    id: d39c4bdd289e
+    last_write_checksum: sha1:c4714e1d6eea548e68118c44a5fcac63548c7605
+    pristine_git_object: 63f3b0dd9b7348e06c63d8ac2bdcc2d7faa59853
+  src/mistralai/gcp/client/models/builtinconnectors.py:
+    id: 7bbec8f3c9c7
+    last_write_checksum: sha1:ec06c6f641c60aafd20022dde8d6788cec14b170
+    pristine_git_object: 4907807f730fb93a2777e848023d17b9c248386b
+  src/mistralai/gcp/client/models/chatcompletionchoice.py:
+    id: 8e65b56f3e6d
+    last_write_checksum: sha1:6e9c525ccb79078975f0527890f1f56958efee76
+    pristine_git_object: 2cb2451599ae12acaf02f50f44d69195952106d1
+  src/mistralai/gcp/client/models/chatcompletionrequest.py:
+    id: 4694a31c0003
+    last_write_checksum: sha1:286edbc4d0e9a2bd1870b0086e7a319dfc40dfaf
+    pristine_git_object: 5f96425786a47b8b0782f32cb46dae6adafb5e0e
+  src/mistralai/gcp/client/models/chatcompletionresponse.py:
+    id: dd9e4796fca9
+    last_write_checksum: sha1:76d7257583389ff5021e320a8f9a45a6deb07c7c
+    pristine_git_object: 317c4d84e378c14294d58c5aefd8c55ffe28754a
+  src/mistralai/gcp/client/models/chatcompletionresponsechoicelogprobs.py:
+    id: 8463ab001e30
+    last_write_checksum: sha1:2f7f0500e4fdd5f6465a5a358a5a9726a3f71091
+    pristine_git_object: f4902c4840e57b9bd6d281126e7d923b0ed2819d
+  src/mistralai/gcp/client/models/chatcompletionresponsetokenlogprobs.py:
+    id: 8e6aefe228bd
+    last_write_checksum: sha1:5bb9c1091ce02a2fde40491cc70923ac3649fa39
+    pristine_git_object: f0d6d18561726a1ccf1fac10475fae866141acba
+  src/mistralai/gcp/client/models/chatcompletionresponsetokenlogprobstopk.py:
+    id: 7c5dd05e379f
+    last_write_checksum: sha1:811d4b87db9a2b09c26370d0cb4f2b1c8e38ee45
+    pristine_git_object: 9f0b417cc0b3ffc9884afa996299e7004a8d61c6
+  src/mistralai/gcp/client/models/chatcompletionstreamrequest.py:
+    id: 7294862af8ea
+    last_write_checksum: sha1:e2f3980b8f9d42903535540caa1360693033b37a
+    pristine_git_object: 28b6f0c6ca2682d73cae5d7f182286613f529ffb
+  src/mistralai/gcp/client/models/completionchunk.py:
+    id: 6b9ed8c30877
+    last_write_checksum: sha1:c19d80a18060082a73b7e7fcc6af6fccac0cf5d6
+    pristine_git_object: 3f8d8c6b62b4ba5d158e0243382110c39c1f3140
+  src/mistralai/gcp/client/models/completionevent.py:
+    id: 3f55c4b8fc75
+    last_write_checksum: sha1:66665d921fd27df6ef0efce996a5446e49b989d8
+    pristine_git_object: bb1550093ce9adcb9bcd0548b69796e82f4f260b
+  src/mistralai/gcp/client/models/completionresponsestreamchoice.py:
+    id: ad9b98ca7e1c
+    last_write_checksum: sha1:1d4284414d5c1bb12d15fbea9000c60ee5e1f41a
+    pristine_git_object: 4a0fbdca4146a184dd39a6982928a0399ae9814c
+  src/mistralai/gcp/client/models/contentchunk.py:
+    id: 8714d3bf2698
+    last_write_checksum: sha1:acab1b53b1d324544c6aa6c4126a3fb5265278d2
+    pristine_git_object: 18d481505e17d2125e380d796b0c406b0e66d601
+  src/mistralai/gcp/client/models/customconnector.py:
+    id: a86074dd071e
+    last_write_checksum: sha1:fced3e587fc70752ce337455c733ca383a8a6290
+    pristine_git_object: 6bb5ed6268933f413f0797710290d9b3e2388bca
+  src/mistralai/gcp/client/models/deltamessage.py:
+    id: 404fc85f1a4c
+    last_write_checksum: sha1:7e043f7d5335255efbd80813e6cfdf44bf92bd4b
+    pristine_git_object: 1943aec72be09f7fafdf2e2976d4765962dbd897
+  src/mistralai/gcp/client/models/documentlibrarytool.py:
+    id: 265f6eb0b1b0
+    last_write_checksum: sha1:02390e6d5a0061a442453f588447923dfc7e17c9
+    pristine_git_object: 36fb81e59dbcd42983f20df16cae29e35e81bd9d
+  src/mistralai/gcp/client/models/fimcompletionrequest.py:
+    id: 5b79e2595d31
+    last_write_checksum: sha1:78e0ea727e094b45a444251776aaccd9d273bffe
+    pristine_git_object: 5b6013f6a4c11591f2c5e0c0c204845e7c2caeb6
+  src/mistralai/gcp/client/models/fimcompletionresponse.py:
+    id: 402f602d29b8
+    last_write_checksum: sha1:cfe26848c7b14d6e374b7944d7ad44df822990b0
+    pristine_git_object: 5b80da3f03e4e99dfca971a53af1cf6472c889bb
+  src/mistralai/gcp/client/models/fimcompletionstreamrequest.py:
+    id: 31190cf25070
+    last_write_checksum: sha1:13d68fffdc4f0984732b64d12cfcc781ace0a757
+    pristine_git_object: d2e86d406c255ecf2ae0242391be81f09c377572
+  src/mistralai/gcp/client/models/function.py:
+    id: 2285a899b32e
+    last_write_checksum: sha1:3f8f9274cb5acacabb8f5bcbfef5bf4070a8f87b
+    pristine_git_object: 877b72737f1b21319c3d1b20ad7d8335118e1d8b
+  src/mistralai/gcp/client/models/functioncall.py:
+    id: 17bb51f08e5f
+    last_write_checksum: sha1:b5fe2f061ea5f47057ee50011babc80de27e0ee6
+    pristine_git_object: 0f1b24251ce728b3c2a0fb9e9ca94f90a9c3b7be
+  src/mistralai/gcp/client/models/functionname.py:
+    id: 313a6001145f
+    last_write_checksum: sha1:fe1eefaed314efa788bd15beb63bf6b81abb307e
+    pristine_git_object: 585b9e39762e49356823e211ad86f701bca389b8
+  src/mistralai/gcp/client/models/guardrailconfig.py:
+    id: e3ef48444e1d
+    last_write_checksum: sha1:4ce14efae5297fe180dfc6478bde73cf5dcd3c45
+    pristine_git_object: abc5decaebbc2d40b3a578e0198c7209f93b9ca5
+  src/mistralai/gcp/client/models/imagedetail.py:
+    id: a28b2f3e2cb5
+    last_write_checksum: sha1:a4874529961952019eaa86a2fa0989626f537a4c
+    pristine_git_object: 68ed76080716eb1424b13f182479f57e51a4fabf
+  src/mistralai/gcp/client/models/imagegenerationtool.py:
+    id: 4839c86ce5cc
+    last_write_checksum: sha1:e193a8b758b91c5fa57b8839fba5f315773b6254
+    pristine_git_object: e6b289207b3cae97db469a46670d0749ed5cc574
+  src/mistralai/gcp/client/models/imageurl.py:
+    id: 4e330f3eae74
+    last_write_checksum: sha1:19cd630d12f901879c5014b550261cc2f156eb07
+    pristine_git_object: 99e555985d4478c286470d7e2430848cd876cdd3
+  src/mistralai/gcp/client/models/imageurlchunk.py:
+    id: e68a4a393e9b
+    last_write_checksum: sha1:54bbaac8e5f3b0d42e7da9463ebe30b6f82b2a94
+    pristine_git_object: e939c34b76aeabb53d82abb42d80828010f89e78
+  src/mistralai/gcp/client/models/jsonschema.py:
+    id: 39c6e7d412a0
+    last_write_checksum: sha1:0a1f92793e57e8357d395f4d99756d1c237baa3a
+    pristine_git_object: f500fa5636ef18e1eb47a8ea7e7fbe023cd46025
+  src/mistralai/gcp/client/models/mistralpromptmode.py:
+    id: 8be4a4a683e4
+    last_write_checksum: sha1:c958567e95490abf3941fde69be69733e8afb90e
+    pristine_git_object: c765e4f1a0b86735255771231377f13d62f3d7a6
+  src/mistralai/gcp/client/models/moderationllmaction.py:
+    id: 27fbed8d6919
+    last_write_checksum: sha1:fbc27faa2fbaa51a66bee21935c4bce350291f5e
+    pristine_git_object: cff03d9aa6de26ce3daa9edbc065ec3f759b5ee6
+  src/mistralai/gcp/client/models/moderationllmv1categorythresholds.py:
+    id: 9c3f2837e5c3
+    last_write_checksum: sha1:bcd4b4632002d240091bcf20cc643257e8559de5
+    pristine_git_object: 3f5713fe1aa8f988af9964961b803f4ad890536b
+  src/mistralai/gcp/client/models/moderationllmv1config.py:
+    id: 348cd52230bd
+    last_write_checksum: sha1:5f252b76d5c9fe9ebba7cb2bee49a3ab8bacb16a
+    pristine_git_object: 579acd736d23bb75e8aba284a261a3506e83d0b3
+  src/mistralai/gcp/client/models/moderationllmv2categorythresholds.py:
+    id: a1f948710f49
+    last_write_checksum: sha1:1ac252d7c87caf344454a2c839cddeb9e92169d9
+    pristine_git_object: 8b9252604ea4786365fa1b7273d6b99acef7c134
+  src/mistralai/gcp/client/models/moderationllmv2config.py:
+    id: 17b6f1e661fd
+    last_write_checksum: sha1:96fa77b745e084aa25cfb1baf7914e580b89ecc4
+    pristine_git_object: 000d2e2c70accf7434f99f803e6b2d5d13ea4c2f
+  src/mistralai/gcp/client/models/oauth2tokenauth.py:
+    id: e04fbd0e98a6
+    last_write_checksum: sha1:34d2464532aae4a6d025d5d87024c31ee645fca5
+    pristine_git_object: d1b4c93503cf990a56ab7641f2eadf5d6d3ab4c7
+  src/mistralai/gcp/client/models/prediction.py:
+    id: 7a5463285bc8
+    last_write_checksum: sha1:6a375252b2c5bdad129aa10462b8ac7613ef6c1d
+    pristine_git_object: 1e290f334a502cc643e33f53d30695b75c93c2ec
+  src/mistralai/gcp/client/models/reasoningeffort.py:
+    id: 9e62d78449a6
+    last_write_checksum: sha1:0a3e500595d5f3c4d35e93523fbd89ef4d6fcafa
+    pristine_git_object: f0dbb8722fa6b914bc77f059582a5e4ef5a836d2
+  src/mistralai/gcp/client/models/referencechunk.py:
+    id: 523e477f8725
+    last_write_checksum: sha1:5da5e54980082fec24a7f0700d7f4fa32793d342
+    pristine_git_object: eca4c4dea0f8672be08727106bdd06110ba38246
+  src/mistralai/gcp/client/models/responseformat.py:
+    id: 06774bb65b42
+    last_write_checksum: sha1:92b8c399f81f9da7ed503c5fa0c298bdf16dd49c
+    pristine_git_object: afd1bd307ec231be64094f7263975eb4450b9607
+  src/mistralai/gcp/client/models/responseformats.py:
+    id: 18112ad0f6db
+    last_write_checksum: sha1:a212e85d286b5b49219f57d071a2232ff8b5263b
+    pristine_git_object: cbf83ce7b54ff8634f741334831807bfb5c98991
+  src/mistralai/gcp/client/models/security.py:
+    id: 7e13bda8273b
+    last_write_checksum: sha1:7086e929823d4eefe80cc279b605adfc8bbb08aa
+    pristine_git_object: 10a469b54d5e03873fb7d7d98627f2376c93d484
+  src/mistralai/gcp/client/models/systemmessage.py:
+    id: 6537664d2d1b
+    last_write_checksum: sha1:779cb07cfd63ebe9eec496177cf1a8f5c077e417
+    pristine_git_object: b3795c4bf4e97853979e0042cf4bd151d60ef974
+  src/mistralai/gcp/client/models/systemmessagecontentchunks.py:
+    id: e120a6469c89
+    last_write_checksum: sha1:d1f96498cbb540b91425e70ffa33892ff4d1c8cd
+    pristine_git_object: 8de71c909eda2ed0166a6be8f8ee029956e5766b
+  src/mistralai/gcp/client/models/textchunk.py:
+    id: a134f120d4dc
+    last_write_checksum: sha1:1ccc7d232136d6278d670542d192f36f46862df1
+    pristine_git_object: 690322725c0f852a005d08c5b722c41709868b22
+  src/mistralai/gcp/client/models/thinkchunk.py:
+    id: 59a1d1ef2020
+    last_write_checksum: sha1:5896f44bd4868c2c14b83be15e536e129ad30752
+    pristine_git_object: 34397d30a28dd42d06617e1b0863cfef6696a8c8
+  src/mistralai/gcp/client/models/tool.py:
+    id: 4b27d45e56ad
+    last_write_checksum: sha1:e97109b00c31a731920e963ce0a346c3e8059448
+    pristine_git_object: e95b303696e3881c58a9df16e059d22ba2e2b11b
+  src/mistralai/gcp/client/models/toolcall.py:
+    id: e6c25869a579
+    last_write_checksum: sha1:efff9447ab1398293e9c4bc246c2cd0f0f37864d
+    pristine_git_object: f6b09244e320877f51a46ffd64db20d7da489a96
+  src/mistralai/gcp/client/models/toolchoice.py:
+    id: cb13a9f64c92
+    last_write_checksum: sha1:50074d0a34d8d38ffac25638292a3b2f9c88ddad
+    pristine_git_object: 08467568fd48869204362085f55f1dfec3f6d798
+  src/mistralai/gcp/client/models/toolchoiceenum.py:
+    id: d62e9c92d93c
+    last_write_checksum: sha1:3dbba9a58c5569aafe115f3f7713a52b01ad8620
+    pristine_git_object: 01f6f677b379f9e3c99db9d1ad248cb0033a2804
+  src/mistralai/gcp/client/models/toolconfiguration.py:
+    id: c64c4cb6272c
+    last_write_checksum: sha1:f16ad6049988244f20f2ec3454236ae50c4198a1
+    pristine_git_object: 724ed8c65f4b77d74d72898d3566843947de5f82
+  src/mistralai/gcp/client/models/toolmessage.py:
+    id: b3774786c2e9
+    last_write_checksum: sha1:7807f5b2b124643126cf6d141af40924838dba28
+    pristine_git_object: a5a9645dda134345f5a023d49c8d5dbe9dd135ec
+  src/mistralai/gcp/client/models/toolreferencechunk.py:
+    id: 16363389756d
+    last_write_checksum: sha1:b70e37ab08799a0332a23856314b3a1a3cdf16b5
+    pristine_git_object: eb2b80e409d2b929d6a4018f3ef80a2d61c06ab0
+  src/mistralai/gcp/client/models/usageinfo.py:
+    id: 3aab1af66cff
+    last_write_checksum: sha1:432d75c62a44820c9b068e8e14c15fcfdb0931e8
+    pristine_git_object: df40efab5b7a0457b4d8f62d46a7a8820fec8cc4
+  src/mistralai/gcp/client/models/usermessage.py:
+    id: 9cfa7260463e
+    last_write_checksum: sha1:8d3eb6d719e8fb0bff460c1e7acc5ef2a5633882
+    pristine_git_object: 8199f2936c2a2cc1e971400813acc508e4242e2f
+  src/mistralai/gcp/client/models/validationerror.py:
+    id: 6b4f4910ea9c
+    last_write_checksum: sha1:e595fb93b91fd9d1d1b48cb551c277be9c0a9dbd
+    pristine_git_object: 653b63e906c0a341e4fef6e7d7a253314e545f8c
+  src/mistralai/gcp/client/py.typed:
+    id: 98b8ab80ab0d
+    last_write_checksum: sha1:8efc425ffe830805ffcc0f3055871bdcdc542c60
+    pristine_git_object: 3e38f1a929f7d6b1d6de74604aa87e3d8f010544
+  src/mistralai/gcp/client/sdkconfiguration.py:
+    id: 57be0f79ea1e
+    last_write_checksum: sha1:40704b4bb653eea8ea547032137ec0a1c058d2eb
+    pristine_git_object: 2e0d80464b38df4b1ecb9b919dc69660e5b6c519
+  src/mistralai/gcp/client/types/__init__.py:
+    id: f7ef15ac2ba1
+    last_write_checksum: sha1:f9ad14217f832e74f594285960125add50324be9
+    pristine_git_object: faa268137bc01c9d08cfadc4797017db48747a96
+  src/mistralai/gcp/client/types/base64fileinput.py:
+    id: e6906086f6e1
+    last_write_checksum: sha1:1522687ae3398374c35710cad993a6e82b5ab99d
+    pristine_git_object: 862566fe2b1db830276b390e136e65090e5963d2
+  src/mistralai/gcp/client/types/basemodel.py:
+    id: 24babf758c19
+    last_write_checksum: sha1:10d84aedeb9d35edfdadf2c3020caa1d24d8b584
+    pristine_git_object: a9a640a1a7048736383f96c67c6290c86bf536ee
+  src/mistralai/gcp/client/utils/__init__.py:
+    id: a30c8ff6dcff
+    last_write_checksum: sha1:d3498c6aa68ea2139b8b4e60a376bcdef261285c
+    pristine_git_object: 61d8fe13e0b3321464d574f5f382e3d8dd730f46
+  src/mistralai/gcp/client/utils/annotations.py:
+    id: 9b2cd4ffc6e9
+    last_write_checksum: sha1:a4824ad65f730303e4e1e3ec1febf87b4eb46dbc
+    pristine_git_object: 12e0aa4f1151bb52474cc02e88397329b90703f6
+  src/mistralai/gcp/client/utils/datetimes.py:
+    id: dd1f0f91ea9d
+    last_write_checksum: sha1:fa47d54c549ff9b95496ce91930fadfb04a36be9
+    pristine_git_object: adad24762cf452d137abe94fda0fd26224cef593
+  src/mistralai/gcp/client/utils/dynamic_imports.py:
+    id: 0091051cb000
+    last_write_checksum: sha1:a1940c63feb8eddfd8026de53384baf5056d5dcc
+    pristine_git_object: 673edf82a97d0fea7295625d3e092ea369a36b79
+  src/mistralai/gcp/client/utils/enums.py:
+    id: 2341407d5443
+    last_write_checksum: sha1:bc8c3c1285ae09ba8a094ee5c3d9c7f41fa1284d
+    pristine_git_object: 3324e1bc2668c54c4d5f5a1a845675319757a828
+  src/mistralai/gcp/client/utils/eventstreaming.py:
+    id: bb66f0c3e0dc
+    last_write_checksum: sha1:050358a6a2e0b60a38a468ac8b6dda6f50e575ce
+    pristine_git_object: 07fdb309e83902dba525b5de06e90f26358ed8d8
+  src/mistralai/gcp/client/utils/forms.py:
+    id: ebf34781d6bd
+    last_write_checksum: sha1:dcf527960992b8baef3b21937c7e6c4e652630c0
+    pristine_git_object: 193f264960f3014c81d41543b9023c14c44c12e6
+  src/mistralai/gcp/client/utils/headers.py:
+    id: 4c369582903e
+    last_write_checksum: sha1:95c6f681c381fbe2394354d1dc5279ac28f211c3
+    pristine_git_object: be6bacd51ab5f0e8d568c6869c294d20415651cd
+  src/mistralai/gcp/client/utils/logger.py:
+    id: 082d86b60820
+    last_write_checksum: sha1:db4126f38f4b7d397993ade8a5cdebf7e31d28b5
+    pristine_git_object: 695e51418c26cde73c605f07d571ee41dc3b2eb6
+  src/mistralai/gcp/client/utils/metadata.py:
+    id: ff0e832b8b9c
+    last_write_checksum: sha1:e703e5cbb5255144aacf86898d1420529afaaff8
+    pristine_git_object: 5abddd588837ac297050ca3b543627faadb350a9
+  src/mistralai/gcp/client/utils/queryparams.py:
+    id: 133b8408e73e
+    last_write_checksum: sha1:b94c3f314fd3da0d1d215afc2731f48748e2aa59
+    pristine_git_object: c04e0db82b68eca041f2cb2614d748fbac80fd41
+  src/mistralai/gcp/client/utils/requestbodies.py:
+    id: 1be13a660954
+    last_write_checksum: sha1:e1fef575283b7fe7fe2ad392dbbb3fb105309124
+    pristine_git_object: 591415af8e64baa410627b507d2740afb5387d13
+  src/mistralai/gcp/client/utils/retries.py:
+    id: 542ebd75b79b
+    last_write_checksum: sha1:00cfd4e42fbfeac434724fc65130e6abc470fb81
+    pristine_git_object: 2ba7ebdc04117216cf2ed907e02a95469d1c1161
+  src/mistralai/gcp/client/utils/security.py:
+    id: 5273152365f4
+    last_write_checksum: sha1:c11eef495b6aaa249178c24c796940cc540b7a00
+    pristine_git_object: 42d8d78e9981eed7507670014d99588e27ab325a
+  src/mistralai/gcp/client/utils/serializers.py:
+    id: a7836e553d41
+    last_write_checksum: sha1:9a6a4d748f609fb65970d34c4a078ff81d2eaba1
+    pristine_git_object: a68f09c77d9284fc374a1c23ccd9dcf467d2c27e
+  src/mistralai/gcp/client/utils/unions.py:
+    id: 8abba1cf1b6d
+    last_write_checksum: sha1:cd6201e6f43c51545a32f5bd4ac9f508e1ba0c29
+    pristine_git_object: 2434640235f9607bd894361dcba872ceb5b26533
+  src/mistralai/gcp/client/utils/unmarshal_json_response.py:
+    id: d972d22cf934
+    last_write_checksum: sha1:c07b5513e2b88d4fe302b3e8b2b3142fa4d35d40
+    pristine_git_object: 4d3ace7ab79d1486e6a18b57fe0e5356ac28fe75
+  src/mistralai/gcp/client/utils/url.py:
+    id: 0d311bbcb8f8
+    last_write_checksum: sha1:6479961baa90432ca25626f8e40a7bbc32e73b41
+    pristine_git_object: c78ccbae426ce6d385709d97ce0b1c2813ea2418
+  src/mistralai/gcp/client/utils/values.py:
+    id: 328207e9ae81
+    last_write_checksum: sha1:32e077f9a5ea902f94a50e1f635e943dd44f82e9
+    pristine_git_object: 2bba1465bded520b0acc8c51d6ec77d3b601d338
+examples:
+  stream_chat:
+    speakeasy-default-stream-chat:
+      requestBody:
+        application/json: {"model": "mistral-large-latest", "stream": true, "messages": [{"role": "user", "content": "Who is the best French painter? Answer in one short sentence."}], "response_format": {"type": "text"}}
+      responses:
+        "422":
+          application/json: {}
+  chat_completion_v1_chat_completions_post:
+    speakeasy-default-chat-completion-v1-chat-completions-post:
+      requestBody:
+        application/json: {"model": "mistral-large-latest", "stream": false, "messages": [{"role": "user", "content": "Who is the best French painter? Answer in one short sentence."}], "response_format": {"type": "text"}}
+      responses:
+        "200":
+          application/json: {"id": "cmpl-e5cc70bb28c444948073e77776eb30ef", "object": "chat.completion", "model": "mistral-small-latest", "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "created": 1702256327, "choices": []}
+        "422":
+          application/json: {}
+  stream_fim:
+    speakeasy-default-stream-fim:
+      requestBody:
+        application/json: {"model": "codestral-latest", "stream": true, "prompt": "def", "suffix": "return a+b"}
+      responses:
+        "422":
+          application/json: {}
+  fim_completion_v1_fim_completions_post:
+    userExample:
+      requestBody:
+        application/json: {"model": "codestral-latest", "stream": false, "prompt": "def", "suffix": "return a+b"}
+      responses:
+        "200":
+          application/json: {"id": "447e3e0d457e42e98248b5d2ef52a2a3", "object": "chat.completion", "model": "codestral-2508", "usage": {"prompt_tokens": 8, "completion_tokens": 91, "total_tokens": 99}, "created": 1759496862, "choices": [{"index": 0, "message": {"role": "assistant", "content": "add_numbers(a: int, b: int) -> int:\n    \"\"\"\n    You are given two integers `a` and `b`. Your task is to write a function that\n    returns the sum of these two integers. The function should be implemented in a\n    way that it can handle very large integers (up to 10^18). As a reminder, your\n    code has to be in python\n    \"\"\"\n", "tool_calls": null, "prefix": false}, "finish_reason": "stop"}]}
+examplesVersion: 1.0.2
+generatedTests: {}
+generatedFiles:
+  - .gitattributes
+  - .vscode/settings.json
+  - docs/models/arguments.md
+  - docs/models/assistantmessage.md
+  - docs/models/assistantmessagecontent.md
+  - docs/models/assistantmessagerole.md
+  - docs/models/chatcompletionchoice.md
+  - docs/models/chatcompletionchoicefinishreason.md
+  - docs/models/chatcompletionrequest.md
+  - docs/models/chatcompletionrequestmessages.md
+  - docs/models/chatcompletionrequeststop.md
+  - docs/models/chatcompletionrequesttoolchoice.md
+  - docs/models/chatcompletionresponse.md
+  - docs/models/chatcompletionstreamrequest.md
+  - docs/models/chatcompletionstreamrequesttoolchoice.md
+  - docs/models/completionchunk.md
+  - docs/models/completionevent.md
+  - docs/models/completionresponsestreamchoice.md
+  - docs/models/content.md
+  - docs/models/contentchunk.md
+  - docs/models/deltamessage.md
+  - docs/models/fimcompletionrequest.md
+  - docs/models/fimcompletionrequeststop.md
+  - docs/models/fimcompletionresponse.md
+  - docs/models/fimcompletionstreamrequest.md
+  - docs/models/fimcompletionstreamrequeststop.md
+  - docs/models/finishreason.md
+  - docs/models/function.md
+  - docs/models/functioncall.md
+  - docs/models/functionname.md
+  - docs/models/httpvalidationerror.md
+  - docs/models/imageurl.md
+  - docs/models/imageurlchunk.md
+  - docs/models/imageurlchunkimageurl.md
+  - docs/models/imageurlchunktype.md
+  - docs/models/jsonschema.md
+  - docs/models/loc.md
+  - docs/models/messages.md
+  - docs/models/mistralpromptmode.md
+  - docs/models/prediction.md
+  - docs/models/referencechunk.md
+  - docs/models/referencechunktype.md
+  - docs/models/responseformat.md
+  - docs/models/responseformats.md
+  - docs/models/role.md
+  - docs/models/security.md
+  - docs/models/stop.md
+  - docs/models/systemmessage.md
+  - docs/models/systemmessagecontent.md
+  - docs/models/systemmessagecontentchunks.md
+  - docs/models/textchunk.md
+  - docs/models/thinkchunk.md
+  - docs/models/thinkchunktype.md
+  - docs/models/thinking.md
+  - docs/models/tool.md
+  - docs/models/toolcall.md
+  - docs/models/toolchoice.md
+  - docs/models/toolchoiceenum.md
+  - docs/models/toolmessage.md
+  - docs/models/toolmessagecontent.md
+  - docs/models/toolmessagerole.md
+  - docs/models/tooltypes.md
+  - docs/models/type.md
+  - docs/models/usageinfo.md
+  - docs/models/usermessage.md
+  - docs/models/usermessagecontent.md
+  - docs/models/usermessagerole.md
+  - docs/models/utils/retryconfig.md
+  - docs/models/validationerror.md
+  - py.typed
+  - pylintrc
+  - scripts/prepare_readme.py
+  - scripts/publish.sh
+  - src/mistralai_gcp/__init__.py
+  - src/mistralai_gcp/_hooks/__init__.py
+  - src/mistralai_gcp/_hooks/sdkhooks.py
+  - src/mistralai_gcp/_hooks/types.py
+  - src/mistralai_gcp/_version.py
+  - src/mistralai_gcp/basesdk.py
+  - src/mistralai_gcp/chat.py
+  - src/mistralai_gcp/fim.py
+  - src/mistralai_gcp/httpclient.py
+  - src/mistralai_gcp/models/__init__.py
+  - src/mistralai_gcp/models/assistantmessage.py
+  - src/mistralai_gcp/models/chatcompletionchoice.py
+  - src/mistralai_gcp/models/chatcompletionrequest.py
+  - src/mistralai_gcp/models/chatcompletionresponse.py
+  - src/mistralai_gcp/models/chatcompletionstreamrequest.py
+  - src/mistralai_gcp/models/completionchunk.py
+  - src/mistralai_gcp/models/completionevent.py
+  - src/mistralai_gcp/models/completionresponsestreamchoice.py
+  - src/mistralai_gcp/models/contentchunk.py
+  - src/mistralai_gcp/models/deltamessage.py
+  - src/mistralai_gcp/models/fimcompletionrequest.py
+  - src/mistralai_gcp/models/fimcompletionresponse.py
+  - src/mistralai_gcp/models/fimcompletionstreamrequest.py
+  - src/mistralai_gcp/models/function.py
+  - src/mistralai_gcp/models/functioncall.py
+  - src/mistralai_gcp/models/functionname.py
+  - src/mistralai_gcp/models/httpvalidationerror.py
+  - src/mistralai_gcp/models/imageurl.py
+  - src/mistralai_gcp/models/imageurlchunk.py
+  - src/mistralai_gcp/models/jsonschema.py
+  - src/mistralai_gcp/models/mistralgcperror.py
+  - src/mistralai_gcp/models/mistralpromptmode.py
+  - src/mistralai_gcp/models/no_response_error.py
+  - src/mistralai_gcp/models/prediction.py
+  - src/mistralai_gcp/models/referencechunk.py
+  - src/mistralai_gcp/models/responseformat.py
+  - src/mistralai_gcp/models/responseformats.py
+  - src/mistralai_gcp/models/responsevalidationerror.py
+  - src/mistralai_gcp/models/sdkerror.py
+  - src/mistralai_gcp/models/security.py
+  - src/mistralai_gcp/models/systemmessage.py
+  - src/mistralai_gcp/models/systemmessagecontentchunks.py
+  - src/mistralai_gcp/models/textchunk.py
+  - src/mistralai_gcp/models/thinkchunk.py
+  - src/mistralai_gcp/models/tool.py
+  - src/mistralai_gcp/models/toolcall.py
+  - src/mistralai_gcp/models/toolchoice.py
+  - src/mistralai_gcp/models/toolchoiceenum.py
+  - src/mistralai_gcp/models/toolmessage.py
+  - src/mistralai_gcp/models/tooltypes.py
+  - src/mistralai_gcp/models/usageinfo.py
+  - src/mistralai_gcp/models/usermessage.py
+  - src/mistralai_gcp/models/validationerror.py
+  - src/mistralai_gcp/py.typed
+  - src/mistralai_gcp/sdkconfiguration.py
+  - src/mistralai_gcp/types/__init__.py
+  - src/mistralai_gcp/types/basemodel.py
+  - src/mistralai_gcp/utils/__init__.py
+  - src/mistralai_gcp/utils/annotations.py
+  - src/mistralai_gcp/utils/datetimes.py
+  - src/mistralai_gcp/utils/enums.py
+  - src/mistralai_gcp/utils/eventstreaming.py
+  - src/mistralai_gcp/utils/forms.py
+  - src/mistralai_gcp/utils/headers.py
+  - src/mistralai_gcp/utils/logger.py
+  - src/mistralai_gcp/utils/metadata.py
+  - src/mistralai_gcp/utils/queryparams.py
+  - src/mistralai_gcp/utils/requestbodies.py
+  - src/mistralai_gcp/utils/retries.py
+  - src/mistralai_gcp/utils/security.py
+  - src/mistralai_gcp/utils/serializers.py
+  - src/mistralai_gcp/utils/unmarshal_json_response.py
+  - src/mistralai_gcp/utils/url.py
+  - src/mistralai_gcp/utils/values.py

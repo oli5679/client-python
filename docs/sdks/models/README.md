@@ -1,5 +1,4 @@
 # Models
-(*models*)
 
 ## Overview
 
@@ -20,14 +19,14 @@ List all models available to the user.
 
 ### Example Usage
 
-<!-- UsageSnippet language="python" operationID="list_models_v1_models_get" method="get" path="/v1/models" -->
+<!-- UsageSnippet language="python" operationID="list_models_v1_models_get" method="get" path="/v1/models" example="userExample" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.list()
@@ -41,6 +40,8 @@ with Mistral(
 
 | Parameter                                                           | Type                                                                | Required                                                            | Description                                                         |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `provider`                                                          | *OptionalNullable[str]*                                             | :heavy_minus_sign:                                                  | N/A                                                                 |
+| `model`                                                             | *OptionalNullable[str]*                                             | :heavy_minus_sign:                                                  | N/A                                                                 |
 | `retries`                                                           | [Optional[utils.RetryConfig]](../../models/utils/retryconfig.md)    | :heavy_minus_sign:                                                  | Configuration to override the default retry behavior of the client. |
 
 ### Response
@@ -51,8 +52,8 @@ with Mistral(
 
 | Error Type                 | Status Code                | Content Type               |
 | -------------------------- | -------------------------- | -------------------------- |
-| models.HTTPValidationError | 422                        | application/json           |
-| models.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
 
 ## retrieve
 
@@ -60,14 +61,14 @@ Retrieve information about a model.
 
 ### Example Usage
 
-<!-- UsageSnippet language="python" operationID="retrieve_model_v1_models__model_id__get" method="get" path="/v1/models/{model_id}" -->
+<!-- UsageSnippet language="python" operationID="retrieve_model_v1_models__model_id__get" method="get" path="/v1/models/{model_id}" example="userExample" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.retrieve(model_id="ft:open-mistral-7b:587a6b29:20240514:7e773925")
@@ -86,14 +87,14 @@ with Mistral(
 
 ### Response
 
-**[models.RetrieveModelV1ModelsModelIDGetResponseRetrieveModelV1ModelsModelIDGet](../../models/retrievemodelv1modelsmodelidgetresponseretrievemodelv1modelsmodelidget.md)**
+**[models.ResponseRetrieveModelV1ModelsModelIDGet](../../models/responseretrievemodelv1modelsmodelidget.md)**
 
 ### Errors
 
 | Error Type                 | Status Code                | Content Type               |
 | -------------------------- | -------------------------- | -------------------------- |
-| models.HTTPValidationError | 422                        | application/json           |
-| models.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
 
 ## delete
 
@@ -101,14 +102,14 @@ Delete a fine-tuned model.
 
 ### Example Usage
 
-<!-- UsageSnippet language="python" operationID="delete_model_v1_models__model_id__delete" method="delete" path="/v1/models/{model_id}" -->
+<!-- UsageSnippet language="python" operationID="delete_model_v1_models__model_id__delete" method="delete" path="/v1/models/{model_id}" example="userExample" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.delete(model_id="ft:open-mistral-7b:587a6b29:20240514:7e773925")
@@ -127,14 +128,14 @@ with Mistral(
 
 ### Response
 
-**[models.DeleteModelOut](../../models/deletemodelout.md)**
+**[models.DeleteModelResponse](../../models/deletemodelresponse.md)**
 
 ### Errors
 
 | Error Type                 | Status Code                | Content Type               |
 | -------------------------- | -------------------------- | -------------------------- |
-| models.HTTPValidationError | 422                        | application/json           |
-| models.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
 
 ## update
 
@@ -144,12 +145,12 @@ Update a model name or description.
 
 <!-- UsageSnippet language="python" operationID="jobs_api_routes_fine_tuning_update_fine_tuned_model" method="patch" path="/v1/fine_tuning/models/{model_id}" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.update(model_id="ft:open-mistral-7b:587a6b29:20240514:7e773925")
@@ -176,7 +177,7 @@ with Mistral(
 
 | Error Type      | Status Code     | Content Type    |
 | --------------- | --------------- | --------------- |
-| models.SDKError | 4XX, 5XX        | \*/\*           |
+| errors.SDKError | 4XX, 5XX        | \*/\*           |
 
 ## archive
 
@@ -186,12 +187,12 @@ Archive a fine-tuned model.
 
 <!-- UsageSnippet language="python" operationID="jobs_api_routes_fine_tuning_archive_fine_tuned_model" method="post" path="/v1/fine_tuning/models/{model_id}/archive" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.archive(model_id="ft:open-mistral-7b:587a6b29:20240514:7e773925")
@@ -210,13 +211,13 @@ with Mistral(
 
 ### Response
 
-**[models.ArchiveFTModelOut](../../models/archiveftmodelout.md)**
+**[models.ArchiveModelResponse](../../models/archivemodelresponse.md)**
 
 ### Errors
 
 | Error Type      | Status Code     | Content Type    |
 | --------------- | --------------- | --------------- |
-| models.SDKError | 4XX, 5XX        | \*/\*           |
+| errors.SDKError | 4XX, 5XX        | \*/\*           |
 
 ## unarchive
 
@@ -226,12 +227,12 @@ Un-archive a fine-tuned model.
 
 <!-- UsageSnippet language="python" operationID="jobs_api_routes_fine_tuning_unarchive_fine_tuned_model" method="delete" path="/v1/fine_tuning/models/{model_id}/archive" -->
 ```python
-from mistralai import Mistral
+from mistralai.client import Mistral
 import os
 
 
 with Mistral(
-    api_key=os.getenv("MISTRAL_API_KEY", ""),
+    api_key=os.getenv("MISTRAL_API_KEY"),
 ) as mistral:
 
     res = mistral.models.unarchive(model_id="ft:open-mistral-7b:587a6b29:20240514:7e773925")
@@ -250,10 +251,10 @@ with Mistral(
 
 ### Response
 
-**[models.UnarchiveFTModelOut](../../models/unarchiveftmodelout.md)**
+**[models.UnarchiveModelResponse](../../models/unarchivemodelresponse.md)**
 
 ### Errors
 
 | Error Type      | Status Code     | Content Type    |
 | --------------- | --------------- | --------------- |
-| models.SDKError | 4XX, 5XX        | \*/\*           |
+| errors.SDKError | 4XX, 5XX        | \*/\*           |

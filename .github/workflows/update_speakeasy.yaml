@@ -24,26 +24,24 @@ on:
 jobs:
   update-sdks:
     runs-on: ubuntu-latest
+    environment: publish
     steps:
       - name: Checkout repository
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          token: ${{ secrets.CLIENT_PIPELINE }}
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11'
 
-      - name: Install Poetry
-        uses: snok/install-poetry@76e04a911780d5b312d89783f7b1cd627778900a # v1.4.1
-        with:
-          version: latest
-          virtualenvs-create: true
-          virtualenvs-in-project: true
+      - name: Install uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
 
       - name: Install dependencies
         run: |
-          cp README.md README-PYPI.md
-          poetry install --with dev
+          uv sync --group dev --group lint --no-default-groups
 
       - name: Install Speakeasy CLI
         run: |
@@ -70,7 +68,7 @@ jobs:
             TARGETS_ARGS="$TARGETS_ARGS --targets $target"
           done
           
-          poetry run inv update-speakeasy \
+          uv run inv update-speakeasy \
             --version "${{ github.event.inputs.version }}" \
             $TARGETS_ARGS
         env:
@@ -107,7 +105,7 @@ jobs:
             --label speakeasy-update \
             --assignee ${{ github.actor }}
         env:
-          GITHUB_TOKEN: ${{ secrets.SPEAKEASY_WORKFLOW_GITHUB_PAT }}
+          GITHUB_TOKEN: ${{ secrets.CLIENT_PIPELINE }}
 
       - name: Comment on workflow run
         if: steps.check-changes.outputs.has_changes == 'false'

@@ -1,20 +1,20 @@
 workflowVersion: 1.0.0
-speakeasyVersion: 1.606.10
+speakeasyVersion: 1.796.1
 sources:
     mistral-azure-source:
         inputs:
-        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-azure:main
+        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-azure:v2
     mistral-google-cloud-source:
         inputs:
-        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-google-cloud:main
+        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-google-cloud:v2
     mistral-openapi:
         inputs:
-        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi:main
+        -   location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi:v2
 targets:
     mistralai-azure-sdk:
         target: python
         source: mistral-azure-source
-        output: ./packages/mistralai_azure
+        output: ./packages/azure
         publish:
             pypi:
                 token: $pypi_token
@@ -25,7 +25,7 @@ targets:
     mistralai-gcp-sdk:
         target: python
         source: mistral-google-cloud-source
-        output: ./packages/mistralai_gcp
+        output: ./packages/gcp
         publish:
             pypi:
                 token: $pypi_token

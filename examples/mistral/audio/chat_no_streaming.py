@@ -2,9 +2,8 @@
 
 import os
 
-from mistralai import Mistral
-from mistralai.models import UserMessage
-
+from mistralai.client import Mistral
+from mistralai.client.models import UserMessage
 
 
 def main():
@@ -15,13 +14,17 @@ def main():
 
     chat_response = client.chat.complete(
         model=model,
-        messages=[UserMessage(content=[
-            {"type": "text", "text": "What is this audio about?"},
-            {
-                "type": "input_audio",
-                "input_audio": "https://docs.mistral.ai/audio/bcn_weather.mp3",
-            },
-        ])],
+        messages=[
+            UserMessage(
+                content=[
+                    {"type": "text", "text": "What is this audio about?"},
+                    {
+                        "type": "input_audio",
+                        "input_audio": "https://docs.mistral.ai/audio/bcn_weather.mp3",
+                    },
+                ]
+            )
+        ],
     )
     print(chat_response.choices[0].message.content)
 

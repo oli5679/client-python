@@ -2,9 +2,8 @@
 import base64
 import os
 
-from mistralai import Mistral
-from mistralai.models import UserMessage
-
+from mistralai.client import Mistral
+from mistralai.client.models import UserMessage
 
 
 def main():
@@ -16,13 +15,17 @@ def main():
         content = f.read()
     chat_response = client.chat.complete(
         model=model,
-        messages=[UserMessage(content=[
-            {"type": "text", "text": "What's in this audio file?"},
-            {
-                "type": "input_audio",
-                "input_audio": base64.b64encode(content).decode('utf-8'),
-            },
-        ])],
+        messages=[
+            UserMessage(
+                content=[
+                    {"type": "text", "text": "What's in this audio file?"},
+                    {
+                        "type": "input_audio",
+                        "input_audio": base64.b64encode(content).decode("utf-8"),
+                    },
+                ]
+            )
+        ],
     )
     print(chat_response.choices[0].message.content)
 

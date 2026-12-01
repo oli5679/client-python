@@ -1,64 +1,72 @@
-speakeasyVersion: 1.606.10
+speakeasyVersion: 1.807.0
 sources:
     mistral-azure-source:
-        sourceNamespace: mistral-openapi-azure
-        sourceRevisionDigest: sha256:670c460702ec74f7077491464a6dc5ee9d873969c80e812c48dbf4deb160e470
-        sourceBlobDigest: sha256:5a3ebfa4cb00a015bb7bb03ec7442fc7e0b9c17ca66ab35d3045290b2ad87eac
+        sourceNamespace: mistral-azure-source
+        sourceRevisionDigest: sha256:770ac07c9b06ef11f4d85ad9c7cc379e0d38d23fa2d9d6eb5651575e02d9026e
+        sourceBlobDigest: sha256:bfe5b11add50de471036f70a7a10994e81f96e2518daaec547e746a3e59b9524
         tags:
             - latest
+            - 1.0.0
     mistral-google-cloud-source:
-        sourceNamespace: mistral-openapi-google-cloud
-        sourceRevisionDigest: sha256:4a5343e63c6a78152e472b00ccc46d7bcb15594496bc94c8040039d3a9d4c5f8
-        sourceBlobDigest: sha256:3327f078a11596abdcbc21cd8a1adcf0b2aa474975cd9ab1feb745a2e50d555f
+        sourceNamespace: mistral-google-cloud-source
+        sourceRevisionDigest: sha256:7a28488e88f783adfc2bd9d6c633103cdf76075afe92a11117eb679d170f590f
+        sourceBlobDigest: sha256:a7a4ba0f3c0dd2d9e85c6cdb04cf142af87d4cc369935db797755d35d52e3be0
         tags:
             - latest
+            - 1.0.0
     mistral-openapi:
         sourceNamespace: mistral-openapi
-        sourceRevisionDigest: sha256:eefc1f0b6a5e9ec673d317d61cad766290710b5fc369412491b75f732cccfedd
-        sourceBlobDigest: sha256:97767522559603de92a9738938e522cea4d558b2a854500acf6fe8d81f8ccfb8
+        sourceRevisionDigest: sha256:7db804c38a750297d553e764de6998e8ffb80e96a8f04bc97b94e11c21528dac
+        sourceBlobDigest: sha256:c9ed98c9433161c3e867c481af698dd95e6151f5c6656e914abb405cf8db5b6d
         tags:
             - latest
-            - speakeasy-sdk-regen-1759420102
+            - 1.0.0
 targets:
     mistralai-azure-sdk:
         source: mistral-azure-source
-        sourceNamespace: mistral-openapi-azure
-        sourceRevisionDigest: sha256:670c460702ec74f7077491464a6dc5ee9d873969c80e812c48dbf4deb160e470
-        sourceBlobDigest: sha256:5a3ebfa4cb00a015bb7bb03ec7442fc7e0b9c17ca66ab35d3045290b2ad87eac
+        sourceNamespace: mistral-azure-source
+        sourceRevisionDigest: sha256:770ac07c9b06ef11f4d85ad9c7cc379e0d38d23fa2d9d6eb5651575e02d9026e
+        sourceBlobDigest: sha256:bfe5b11add50de471036f70a7a10994e81f96e2518daaec547e746a3e59b9524
         codeSamplesNamespace: mistral-openapi-azure-code-samples
-        codeSamplesRevisionDigest: sha256:e6802c97fd9783aa91cc0853de1a889944f699b88e0dafcf9fecd83de6e2c6c9
+        codeSamplesRevisionDigest: sha256:431e4c0d580bb13706ee04dc2664aa732ad3c40c134a3f2cef813c0426a5995d
     mistralai-gcp-sdk:
         source: mistral-google-cloud-source
-        sourceNamespace: mistral-openapi-google-cloud
-        sourceRevisionDigest: sha256:4a5343e63c6a78152e472b00ccc46d7bcb15594496bc94c8040039d3a9d4c5f8
-        sourceBlobDigest: sha256:3327f078a11596abdcbc21cd8a1adcf0b2aa474975cd9ab1feb745a2e50d555f
+        sourceNamespace: mistral-google-cloud-source
+        sourceRevisionDigest: sha256:7a28488e88f783adfc2bd9d6c633103cdf76075afe92a11117eb679d170f590f
+        sourceBlobDigest: sha256:a7a4ba0f3c0dd2d9e85c6cdb04cf142af87d4cc369935db797755d35d52e3be0
         codeSamplesNamespace: mistral-openapi-google-cloud-code-samples
-        codeSamplesRevisionDigest: sha256:03b3e82c20d10faa8622f14696632b96b1a2e8d747b266fff345061298d5f3e4
+        codeSamplesRevisionDigest: sha256:db64d8f29701a872fa964a12dd7acdedd332a1ddb40af209ad42c70ef19b0a00
     mistralai-sdk:
         source: mistral-openapi
         sourceNamespace: mistral-openapi
-        sourceRevisionDigest: sha256:eefc1f0b6a5e9ec673d317d61cad766290710b5fc369412491b75f732cccfedd
-        sourceBlobDigest: sha256:97767522559603de92a9738938e522cea4d558b2a854500acf6fe8d81f8ccfb8
-        codeSamplesNamespace: mistral-openapi-code-samples
-        codeSamplesRevisionDigest: sha256:8ed158c9c1ed8252f86b620219dd93e9650b45e7c6403cda7fdd9b4ee0d17dac
+        sourceRevisionDigest: sha256:7db804c38a750297d553e764de6998e8ffb80e96a8f04bc97b94e11c21528dac
+        sourceBlobDigest: sha256:c9ed98c9433161c3e867c481af698dd95e6151f5c6656e914abb405cf8db5b6d
+        codeSamplesNamespace: mistral-openapi-python-code-samples
+        codeSamplesRevisionDigest: sha256:7275c51bbeba4bd3c86e584d40820ba4188fb48f914dcb00d05505066dfe6732
 workflow:
     workflowVersion: 1.0.0
-    speakeasyVersion: 1.606.10
+    speakeasyVersion: 1.807.0
     sources:
         mistral-azure-source:
             inputs:
-                - location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-azure:main
+                - location: ../openapi/specs/v2/azure-sdk.yaml
+            registry:
+                location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-azure-source
         mistral-google-cloud-source:
             inputs:
-                - location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-google-cloud:main
+                - location: ../openapi/specs/v2/google-cloud-sdk.yaml
+            registry:
+                location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-google-cloud-source
         mistral-openapi:
             inputs:
-                - location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi:main
+                - location: ../openapi/specs/v2/main-sdk.yaml
+            registry:
+                location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi
     targets:
         mistralai-azure-sdk:
             target: python
             source: mistral-azure-source
-            output: ./packages/mistralai_azure
+            output: ./packages/azure
             publish:
                 pypi:
                     token: $pypi_token
@@ -69,7 +77,7 @@ workflow:
         mistralai-gcp-sdk:
             target: python
             source: mistral-google-cloud-source
-            output: ./packages/mistralai_gcp
+            output: ./packages/gcp
             publish:
                 pypi:
                     token: $pypi_token
@@ -85,5 +93,5 @@ workflow:
                     token: $pypi_token
             codeSamples:
                 registry:
-                    location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-code-samples
+                    location: registry.speakeasyapi.dev/mistral-dev/mistral-dev/mistral-openapi-python-code-samples
                 blocking: false

@@ -2,7 +2,8 @@
 
 from pprint import pprint
 import asyncio
-from mistralai import Mistral, TrainingFile, ClassifierTrainingParametersIn
+from mistralai.client import Mistral
+from mistralai.client.models import ClassifierFineTuningJob, ClassifierFineTuningJobDetails, ClassifierTrainingParameters, TrainingFile
 
 import os
 
@@ -21,12 +22,12 @@ async def upload_files(client: Mistral, file_names: list[str]) -> list[str]:
                 },
                 purpose="fine-tune",
             )
-        file_ids.append(f.id)
+        file_ids.append(str(f.id))
     print("Files uploaded...")
     return file_ids
 
 
-async def train_classifier(client: Mistral,training_file_ids: list[str]) -> str:
+async def train_classifier(client: Mistral, training_file_ids: list[str]) -> str | None:
     print("Creating job...")
     job = await client.fine_tuning.jobs.create_async(
         model="ministral-3b-latest",
@@ -35,11 +36,14 @@ async def train_classifier(client: Mistral,training_file_ids: list[str]) -> str:
             TrainingFile(file_id=training_file_id)
             for training_file_id in training_file_ids
         ],
-        hyperparameters=ClassifierTrainingParametersIn(
+        hyperparameters=ClassifierTrainingParameters(
             learning_rate=0.0001,
         ),
         auto_start=True,
     )
+    if not isinstance(job, ClassifierFineTuningJob):
+        print("Unexpected job type returned")
+        return None
 
     print(f"Job created ({job.id})")
 
@@ -47,6 +51,8 @@ async def train_classifier(client: Mistral,training_file_ids: list[str]) -> str:
     while True:
         await asyncio.sleep(10)
         detailed_job = await client.fine_tuning.jobs.get_async(job_id=job.id)
+        if not isinstance(detailed_job, ClassifierFineTuningJobDetails):
+            raise Exception(f"Unexpected job type: {type(detailed_job)}")
         if detailed_job.status not in [
             "QUEUED",
             "STARTED",
@@ -62,6 +68,9 @@ async def train_classifier(client: Mistral,training_file_ids: list[str]) -> str:
         print("Training failed")
         raise Exception(f"Job failed {detailed_job.status}")
 
+    if not detailed_job.fine_tuned_model:
+        print("No fine-tuned model returned")
+        return None
     print(f"Training succeed: {detailed_job.fine_tuned_model}")
 
     return detailed_job.fine_tuned_model

@@ -1,0 +1,12 @@
+# UpdatePipelineRequest
+
+
+## Fields
+
+| Field                                                                      | Type                                                                       | Required                                                                   | Description                                                                |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `name`                                                                     | *Optional[str]*                                                            | :heavy_minus_sign:                                                         | N/A                                                                        |
+| `description`                                                              | *OptionalNullable[str]*                                                    | :heavy_minus_sign:                                                         | N/A                                                                        |
+| `selectors`                                                                | List[[models.PipelineConfigSelector](../models/pipelineconfigselector.md)] | :heavy_minus_sign:                                                         | N/A                                                                        |
+| `definitions`                                                              | List[[models.LlmJudgeReference](../models/llmjudgereference.md)]           | :heavy_minus_sign:                                                         | N/A                                                                        |
+| `enabled`                                                                  | *Optional[bool]*                                                           | :heavy_minus_sign:                                                         | N/A                                                                        |
